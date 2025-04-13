@@ -3,19 +3,16 @@ package gamebook.model;
 import java.util.List;
 
 public class StoryNode {
-    private String text;
-    private List<StoryNode> choices;
+    private final String text;
+    private final List<StoryNode> choices;
 
-    public StoryNode(String text) {
+    public StoryNode(String text, List<StoryNode> choices) {
         this.text = text;
+        this.choices = choices;
     }
 
     public String getText() {
         return text;
-    }
-
-    public void setChoices(List<StoryNode> choices) {
-        this.choices = choices;
     }
 
     public List<StoryNode> getChoices() {
