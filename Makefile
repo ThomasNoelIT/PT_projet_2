@@ -3,7 +3,7 @@
 # Répertoire source
 SRC_DIR = src/main/java/gamebook
 # Répertoire de sortie pour les .class
-BIN_DIR = bin/gamebook
+BIN_DIR = bin
 # Fichier principal
 MAIN_CLASS = gamebook.Main
 
