@@ -82,3 +82,4 @@ public class FileParser {
         return new Story(nodes, 1); // 1 est l'id de départ
     }
 }
+

@@ -92,3 +92,4 @@ public class ConsoleView {
         scanner.close();
     }
 }
+
