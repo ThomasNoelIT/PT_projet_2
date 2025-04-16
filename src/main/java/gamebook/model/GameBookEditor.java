@@ -1,6 +1,7 @@
 package gamebook.model;
-package 
-import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.ArrayDeque; // or LinkedList if you're using that
+
 
 public class GameBookEditor {
     private static GameBookEditor instance;
