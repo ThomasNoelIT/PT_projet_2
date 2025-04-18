@@ -1,6 +1,6 @@
 package gamebook.util;
 
-import gamebook.model.StoryNode;
+import gamebook.model.Node;
 import gamebook.model.Action;
 
 import java.util.ArrayList;
@@ -8,7 +8,7 @@ import java.util.List;
 
 public class History {
 
-    private List<StoryNode> visitedNodes;
+    private List<Node> visitedNodes;
     private List<Action> choices;
 
     public History() {
@@ -16,18 +16,18 @@ public class History {
         this.choices = new ArrayList<>();
     }
 
-    public void recordStep(StoryNode node, Action action) {
+    public void recordStep(Node node, Action action) {
         visitedNodes.add(node);
         if (action != null) {
             choices.add(action);
         }
     }
 
-    public void recordNodeOnly(StoryNode node) {
+    public void recordNodeOnly(Node node) {
         visitedNodes.add(node);
     }
 
-    public List<StoryNode> getVisitedNodes() {
+    public List<Node> getVisitedNodes() {
         return visitedNodes;
     }
 
