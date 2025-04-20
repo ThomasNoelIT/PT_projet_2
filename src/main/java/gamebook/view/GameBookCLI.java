@@ -1,13 +1,18 @@
 package gamebook.view;
 import gamebook.controller.GameBookController;
 
-import java.util.Map;
+import gamebook.dto.NodeDTO;
+
 import java.util.Scanner;
 
 
 public class GameBookCLI {
     private final Scanner scanner = new Scanner(System.in);
-    private final GameBookController controller = new GameBookController();
+    private final GameBookController controller;
+
+    public GameBookCLI(GameBookController controller) {
+        this.controller = controller;
+    }
 
     public void start() {
         System.out.println("=== Gamebook Editor ===");
@@ -55,27 +60,27 @@ public class GameBookCLI {
     }
 
     private void viewCurrentNode() {
-        Map node = controller.getCurrentNode();
+        NodeDTO node = controller.getCurrentNode();
         if (node != null) {
-            System.out.println("\n--- Node " + node.get("Id") + " ---");
-            System.out.println(node.get("Text"));
+            System.out.println("\n--- Node " + node.getId() + " ---");
+            System.out.println(node.getText());
             int i = 1;
-            for (var action : node.get("Choices")) {
+            for (String action : node.getChoices()) {
                 System.out.println(i++ + ". " + action);
             }
         } else {
             System.out.println("No node loaded.");
         }
     }
-
+    
     private void editCurrentNodeText() {
-        Map node = controller.getCurrentNode();
+        NodeDTO node = controller.getCurrentNode();
         if (node == null) {
             System.out.println("No node loaded.");
             return;
         }
-
-        System.out.println("Current text:\n" + node.get("Text"));
+    
+        System.out.println("Current text:\n" + node.getText());
         System.out.println("Enter new text:");
         String newText = scanner.nextLine();
         controller.setCurrentNodeText(newText);

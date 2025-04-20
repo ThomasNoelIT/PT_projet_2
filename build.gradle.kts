@@ -10,7 +10,7 @@ java {
 }
 
 application {
-    mainClass.set("gamebook.Main")
+    mainClass.set("gamebook.view.Main")
 }
 
 tasks.withType<JavaCompile>().configureEach {
@@ -19,7 +19,7 @@ tasks.withType<JavaCompile>().configureEach {
 
 tasks.jar {
     manifest {
-        attributes["Main-Class"] = "gamebook.Main"
+        attributes["Main-Class"] = "gamebook.view.Main"
     }
 }
 

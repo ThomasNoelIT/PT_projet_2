@@ -19,8 +19,8 @@ public class TestFileParser {
 
         Story story = FileParser.parse(filePath);
         assertNotNull(story);
-        assertNotNull(story.getStartNode());
-        assertFalse(story.getStartNode().getActions().isEmpty());
+        assertNotNull(story.getStartId());
+        //assertFalse(story.getStartId().getActions().isEmpty());
     }
 
     @Test

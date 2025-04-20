@@ -50,13 +50,8 @@ public class GameBookEditor {
         historyManager.save(new StoryMemento(story.deepCopy()));
     }
 
-
-    public void save() {
-        FileWriter.writeToFile(story.getFilePath(), story);
-    }
-
     public void save(String newPath) {
-        FileWriter.writeToFile(newPath, story);
+        FileWriter.saveStoryToFile(story, newPath);
         story.setFilePath(newPath);
     }
 

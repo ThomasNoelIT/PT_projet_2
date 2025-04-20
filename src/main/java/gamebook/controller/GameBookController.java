@@ -1,9 +1,9 @@
 package gamebook.controller;
 
-import java.util.HashMap;
-import java.util.Map;
+import gamebook.mapper.NodeMapper;
+import gamebook.model.GameBookEditor;
+import gamebook.dto.NodeDTO;
 
-import gamebook.model.*;
 
 public class GameBookController {
     private final GameBookEditor editor;
@@ -16,12 +16,9 @@ public class GameBookController {
         editor.openFile(path);
     }
 
-    public Map getCurrentNode() {
-        Map<String, Object> object = new HashMap<>();
-        object.put("Choices", editor.getCurrentNode().getChoices());
-        object.put("Id", editor.getCurrentNode().getId());
-        object.put("Text", editor.getCurrentNode().getText());
-        return object;
+    public NodeDTO getCurrentNode() {
+        if (editor.getCurrentNode() == null) return null;
+        return NodeMapper.toDTO(editor.getCurrentNode());
     }
 
     public void setCurrentNodeText(String text) {
