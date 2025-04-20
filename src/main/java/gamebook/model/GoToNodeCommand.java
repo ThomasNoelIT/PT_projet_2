@@ -1,0 +1,27 @@
+package gamebook.model;
+
+public class GoToNodeCommand implements Command {
+    private GameBookEditor editor;
+    private Node newNode;
+
+    public GoToNodeCommand(GameBookEditor editor, Node newNode) {
+        this.editor = editor;
+        this.newNode = newNode;
+    }
+
+    @Override
+    public void execute() {
+        editor.goToNode(newNode.getId());
+    }
+
+    @Override
+    public void redo() {
+        execute();
+    }
+
+    @Override
+    public String getDescription() {
+        return "Go to node " + newNode.getId();
+    }
+}
+

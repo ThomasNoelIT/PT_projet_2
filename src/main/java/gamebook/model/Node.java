@@ -1,36 +1,26 @@
 package gamebook.model;
 
+import java.util.ArrayList;
 import java.util.List;
 
-public class StoryNode {
-    private String id;
-    private String title;
+public class Node {
+    private int id;
     private String text;
-    private List<StoryNode> choices; // Liste des choix disponibles dans ce noeud
-    private List<String> rawActions; // Actions brutes, comme des strings
+    private List<Action> choices; // Liste des choix disponibles dans ce noeud
 
-    public StoryNode(String id, String title, String text, List<StoryNode> choices) {
+    public Node(int id, String text) {
         this.id = id;
-        this.title = title;
         this.text = text;
-        this.choices = choices;
+        this.choices = new ArrayList<>();
     }
 
     // Getters et setters
-    public String getId() {
+    public int getId() {
         return id;
     }
 
-    public void setId(String id) {
+    public void setId(int id) {
         this.id = id;
-    }
-
-    public String getTitle() {
-        return title;
-    }
-
-    public void setTitle(String title) {
-        this.title = title;
     }
 
     public String getText() {
@@ -41,19 +31,57 @@ public class StoryNode {
         this.text = text;
     }
 
-    public List<StoryNode> getChoices() {
+    public List<Action> getChoices() {
         return choices;
     }
 
-    public void setChoices(List<StoryNode> choices) {
+    public void setChoices(List<Action> choices) {
         this.choices = choices;
     }
 
-    public List<String> getRawActions() {
-        return rawActions;
+    public void addAction(Action action){
+        choices.add(action);
     }
 
-    public void setRawActions(List<String> rawActions) {
-        this.rawActions = rawActions;
+    public void updateAction(int index, Action newAction){
+        if (index >= 0 && index < choices.size()){
+            choices.set(index,newAction);
+        }else{
+            choices.add(newAction);
+        }
+    }
+
+
+    public void removeAction(int index){
+        if (index >= 0 && index < choices.size()){
+            choices.remove(index);
+        }
+    }
+
+    public String toFileFormat(){
+        StringBuilder builder = new StringBuilder();
+        builder.append(":: ").append(id).append("\n");
+        builder.append(text).append("\n");
+        for (Action action : choices) {
+            builder.append("[[").append(action.getText())
+                   .append("->").append(action.getTargetId())
+                   .append("]]\n");
+        }
+        return builder.toString();
+    }
+
+    public Node deepCopy() {
+        // Créer une nouvelle instance de Node avec la même id et texte
+        Node copiedNode = new Node(this.id, this.text);
+        
+        // Créer une copie profonde de la liste des choix
+        List<Action> copiedChoices = new ArrayList<>();
+        for (Action action : this.choices) {
+            copiedChoices.add(action.deepCopy());  // Copie profonde des actions
+        }
+        
+        copiedNode.setChoices(copiedChoices);
+        
+        return copiedNode;
     }
 }

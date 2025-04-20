@@ -1,7 +1,7 @@
 package gamebook.util;
 
 import gamebook.model.Story;
-import gamebook.model.StoryNode;
+import gamebook.model.Node;
 import gamebook.model.Action;
 
 import java.io.BufferedReader;
@@ -12,7 +12,7 @@ import java.util.*;
 public class FileParser {
 
     public static Story parseFile(String filePath) throws IOException {
-        Map<Integer, StoryNode> nodes = new HashMap<>();
+        Map<Integer, Node> nodes = new HashMap<>();
 
         BufferedReader reader = new BufferedReader(new FileReader(filePath));
 
@@ -32,7 +32,7 @@ public class FileParser {
             if (line.startsWith("id:")) {
                 if (id != -1) {
                     // enregistrer le noeud précédent
-                    StoryNode node = new StoryNode(id, title, textBuilder.toString());
+                    Node node = new Node(id, title, textBuilder.toString());
                     nodes.put(id, node);
                     node.setRawActions(rawActions);
                     textBuilder = new StringBuilder();
@@ -54,7 +54,7 @@ public class FileParser {
 
         // Ajouter le dernier noeud
         if (id != -1) {
-            StoryNode node = new StoryNode(id, title, textBuilder.toString());
+            Node node = new Node(id, title, textBuilder.toString());
             node.setRawActions(rawActions);
             nodes.put(id, node);
         }
@@ -62,7 +62,7 @@ public class FileParser {
         reader.close();
 
         // Deuxième passe : construire les actions
-        for (StoryNode node : nodes.values()) {
+        for (Node node : nodes.values()) {
             List<Action> actions = new ArrayList<>();
             for (String raw : node.getRawActions()) {
                 if (raw.toLowerCase().startsWith("fin")) {

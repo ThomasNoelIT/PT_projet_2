@@ -1,70 +1,56 @@
 package gamebook.controller;
 
-import gamebook.model.Story;
-import gamebook.model.StoryNode;
-import gamebook.model.Action;
-import gamebook.util.History;
-import gamebook.util.FileParser;
-import gamebook.util.FileWriter;
-import gamebook.view.ConsoleView;
+import java.util.HashMap;
+import java.util.Map;
 
-import java.io.IOException;
-import java.util.Scanner;
+import gamebook.model.*;
 
-public class GameController {
-    private Story story;
-    private ConsoleView view;
-    private History history;
+public class GameBookController {
+    private final GameBookEditor editor;
 
-    public GameController(String storyFilePath) {
-        try {
-            this.story = FileParser.parseFile(storyFilePath);
-        } catch (IOException e) {
-            System.out.println("Erreur de lecture du fichier : " + e.getMessage());
-            System.exit(1);
-        }
-        this.view = new ConsoleView();
-        this.history = new History();
+    public GameBookController() {
+        this.editor = GameBookEditor.getInstance();
     }
 
-    public void startGame() {
-        Scanner scanner = new Scanner(System.in);
-        StoryNode currentNode = story.getStartNode();
-
-        while (true) {
-            view.displayText(currentNode.getText());
-            view.displayChoices(currentNode.getActions());
-
-            if (currentNode.getActions().isEmpty()) {
-                view.displayText("Fin de l'aventure !");
-                break;
-            }
-
-            int choice = view.getUserChoice(currentNode.getActions().size());
-            Action selectedAction = currentNode.getActions().get(choice);
-            StoryNode nextNode = story.getNodeById(selectedAction.getTargetId());
-
-            history.recordStep(currentNode, selectedAction);
-            currentNode = nextNode;
-        }
-
-        askToSaveHistory();
+    public void loadFile(String path) {
+        editor.openFile(path);
     }
 
-    private void askToSaveHistory() {
-        Scanner scanner = new Scanner(System.in);
-        System.out.print("Souhaitez-vous sauvegarder votre parcours ? (y/n) : ");
-        String answer = scanner.nextLine().trim().toLowerCase();
-        if (answer.equals("y")) {
-            System.out.print("Nom du fichier de sauvegarde : ");
-            String filePath = scanner.nextLine().trim();
-            try {
-                FileWriter.saveHistory(history, filePath);
-                System.out.println("Historique sauvegardé avec succès.");
-            } catch (IOException e) {
-                System.out.println("Erreur lors de la sauvegarde : " + e.getMessage());
-            }
-        }
+    public Map getCurrentNode() {
+        Map<String, Object> object = new HashMap<>();
+        object.put("Choices", editor.getCurrentNode().getChoices());
+        object.put("Id", editor.getCurrentNode().getId());
+        object.put("Text", editor.getCurrentNode().getText());
+        return object;
+    }
+
+    public void setCurrentNodeText(String text) {
+        editor.setCurrentNodeText(text);
+    }
+
+    public void setAction(int index, int targetId, String label) {
+        editor.setAction(index, targetId, label);
+    }
+
+    public void goToNode(int id) {
+        editor.goToNode(id);
+    }
+
+    public void save(String path) {
+        editor.save(path);
+    }
+
+    public void undo() {
+        editor.undo();
+    }
+
+    public void redo() {
+        editor.redo();
+    }
+
+    public void showHistory() {
+        editor.showHistory();
     }
 }
+
 

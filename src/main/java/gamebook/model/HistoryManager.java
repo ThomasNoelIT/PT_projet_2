@@ -4,13 +4,13 @@ import java.util.ArrayDeque;
 
 public class HistoryManager {
 
-    private final Deque<Memento> mementos = new ArrayDeque<>();
+    private final Deque<StoryMemento> mementos = new ArrayDeque<>();
 
-    public void save(Memento memento) {
+    public void save(StoryMemento memento) {
         mementos.push(memento);
     }
 
-    public Memento getLastSnapshot() {
+    public StoryMemento getLastSnapshot() {
         return mementos.pop();
     }
 
@@ -20,7 +20,7 @@ public class HistoryManager {
 
     public Story undo() {
         if (hasSnapshot()) {
-            return mementos.pop().getSavedState();
+            return mementos.pop().getSavedStory();
         }
         return null;
     }

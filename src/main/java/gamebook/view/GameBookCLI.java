@@ -1,5 +1,7 @@
 package gamebook.view;
 import gamebook.controller.GameBookController;
+
+import java.util.Map;
 import java.util.Scanner;
 
 
@@ -53,12 +55,12 @@ public class GameBookCLI {
     }
 
     private void viewCurrentNode() {
-        Node node = controller.getCurrentNode();
+        Map node = controller.getCurrentNode();
         if (node != null) {
-            System.out.println("\n--- Node " + node.getId() + " ---");
-            System.out.println(node.getText());
+            System.out.println("\n--- Node " + node.get("Id") + " ---");
+            System.out.println(node.get("Text"));
             int i = 1;
-            for (var action : node.getChoices()) {
+            for (var action : node.get("Choices")) {
                 System.out.println(i++ + ". " + action);
             }
         } else {
@@ -67,13 +69,13 @@ public class GameBookCLI {
     }
 
     private void editCurrentNodeText() {
-        Node node = controller.getCurrentNode();
+        Map node = controller.getCurrentNode();
         if (node == null) {
             System.out.println("No node loaded.");
             return;
         }
 
-        System.out.println("Current text:\n" + node.getText());
+        System.out.println("Current text:\n" + node.get("Text"));
         System.out.println("Enter new text:");
         String newText = scanner.nextLine();
         controller.setCurrentNodeText(newText);

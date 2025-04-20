@@ -60,9 +60,6 @@ public class GameBookEditor {
         story.setFilePath(newPath);
     }
 
-    // ------------------------
-    // Navigation
-    // ------------------------
 
     public void goToNode(int id) {
         if (!story.hasNode(id)) {
@@ -87,10 +84,6 @@ public class GameBookEditor {
         return story;
     }
 
-    // ------------------------
-    // Edits (with commands)
-    // ------------------------
-
     public void setCurrentNodeText(String text) {
         executeCommand(new EditNodeTextCommand(currentNode, text));
     }
@@ -103,11 +96,6 @@ public class GameBookEditor {
     public void changeNodeIds(int from, int to, int diff) {
         executeCommand(new ModifyNodeIdsCommand(story, from, to, diff));
     }
-
-
-    // ------------------------
-    // Command management
-    // ------------------------
 
     private void executeCommand(Command cmd) {
         historyManager.save(new StoryMemento(story.deepCopy()));

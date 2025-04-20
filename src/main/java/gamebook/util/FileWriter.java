@@ -1,7 +1,8 @@
 package gamebook.util;
 
 import gamebook.model.History;
-import gamebook.model.StoryNode;
+import gamebook.model.Node;
+import gamebook.model.Story;
 import gamebook.model.Action;
 
 import java.io.BufferedWriter;
@@ -20,11 +21,11 @@ public class FileWriter {
 
             writer.write("=== Partie du " + now.format(formatter) + " ===\n\n");
 
-            List<StoryNode> visited = history.getVisitedNodes();
+            List<Node> visited = history.getVisitedNodes();
             List<Action> choices = history.getChoices();
 
             for (int i = 0; i < visited.size(); i++) {
-                StoryNode node = visited.get(i);
+                Node node = visited.get(i);
                 writer.write("[" + node.getId() + "] " + node.getTitle() + "\n");
                 writer.write(node.getText().trim() + "\n");
 
@@ -39,6 +40,11 @@ public class FileWriter {
         } catch (IOException e) {
             System.err.println("Erreur lors de l'écriture du fichier : " + e.getMessage());
         }
+    }
+
+    public static void writeToFile(String filePath, Story story) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'writeToFile'");
     }
 }
 

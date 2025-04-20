@@ -17,4 +17,20 @@ public class Action {
         return targetId;
     }
 
+    public void setText(String text){
+        this.text = text;
+    }
+
+    public void setTargetId(int targetId){
+        this.targetId = targetId;
+    }
+
+    public String toString(){
+        return "[[" + text + "->" + targetId + "]]";
+    }
+
+    public Action deepCopy() {
+        return new Action(this.text, this.targetId);
+    }
+
 }
