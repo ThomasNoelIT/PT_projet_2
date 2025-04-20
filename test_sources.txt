@@ -1,0 +1,4 @@
+src/test/java/gamebook/TestStory.java
+src/test/java/gamebook/TestFileParser.java
+src/test/java/gamebook/TestGameController.java
+src/test/java/gamebook/TestHistory.java

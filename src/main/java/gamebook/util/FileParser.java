@@ -1,9 +1,8 @@
 package gamebook.util;
 
+import gamebook.model.Action;
 import gamebook.model.Story;
 import gamebook.model.Node;
-import gamebook.model.Action;
-
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
@@ -14,15 +13,15 @@ public class FileParser {
     public static Story parseFile(String filePath) throws IOException {
         Map<Integer, Node> nodes = new HashMap<>();
 
-        BufferedReader reader = new BufferedReader(new FileReader(filePath));
+        try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
 
-        String line;
-        int id = -1;
-        String title = null;
-        StringBuilder textBuilder = new StringBuilder();
-        List<String> rawActions = new ArrayList<>();
+            String line;
+            int id = -1;
+            String title = null;
+            StringBuilder textBuilder = new StringBuilder();
+            List<String> rawActions = new ArrayList<>();
 
-        while ((line = reader.readLine()) != null) {
+            while ((line = reader.readLine()) != null) {
             line = line.trim();
 
             if (line.startsWith("#") || line.isEmpty()) {
@@ -59,27 +58,28 @@ public class FileParser {
             nodes.put(id, node);
         }
 
-        reader.close();
-
         // Deuxième passe : construire les actions
         for (Node node : nodes.values()) {
             List<Action> actions = new ArrayList<>();
-            for (String raw : node.getRawActions()) {
+            for (Action rawAction : node.getRawActions()) {
+                String raw = rawAction.getDescription();
                 if (raw.toLowerCase().startsWith("fin")) {
-                    actions.add(new Action("Fin du jeu", -1)); // -1 = fin
+                    actions.add(new Action("Fin du jeu",0, true)); // -1 = fin
                     continue;
                 }
                 String[] parts = raw.split("->");
                 if (parts.length == 2) {
                     String actionText = parts[0].trim();
                     int targetId = Integer.parseInt(parts[1].trim());
-                    actions.add(new Action(actionText, targetId));
+                    actions.add(new Action(actionText, targetId,false));
                 }
             }
             node.setActions(actions);
         }
 
-        return new Story(nodes, 1); // 1 est l'id de départ
+                return new Story(nodes.toString(), 1); // 1 est l'id de départ
+            }
+        }
     }
-}
+
 

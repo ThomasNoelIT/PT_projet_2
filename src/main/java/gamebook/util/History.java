@@ -1,15 +1,15 @@
 package gamebook.util;
 
-import gamebook.model.Node;
-import gamebook.model.Action;
-
 import java.util.ArrayList;
 import java.util.List;
 
+import gamebook.model.Action;
+import gamebook.model.Node;
+
 public class History {
 
-    private List<Node> visitedNodes;
-    private List<Action> choices;
+    private final List<Node> visitedNodes;
+    private final List<Action> choices;
 
     public History() {
         this.visitedNodes = new ArrayList<>();
