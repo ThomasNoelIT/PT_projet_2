@@ -1,6 +1,6 @@
-package gamebook;
+package gamebook.view;
 
-import gamebook.controller.GameController;
+import gamebook.controller.GameBookController;
 
 public class Main {
     public static void main(String[] args) {
@@ -13,7 +13,7 @@ public class Main {
             storyFilePath = "stories/my_story.txt";
         }
 
-        GameController controller = new GameController(storyFilePath);
+        GameBookController controller = new GameBookController(storyFilePath);
         controller.startGame();
     }
 }
