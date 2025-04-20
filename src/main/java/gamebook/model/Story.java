@@ -64,7 +64,7 @@ public class Story {
         nodes.remove(id);
     }
 
-    public boolean containsNode(int id) {
+    public boolean hasNode(int id) {
         return nodes.containsKey(id);
     }
 
@@ -96,10 +96,5 @@ public class Story {
         }
 
         return sb.toString();
-    }
-
-    public boolean hasNode(int id) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'hasNode'");
     }
 }
