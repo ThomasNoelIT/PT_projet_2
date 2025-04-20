@@ -1,52 +1,84 @@
 
-# Répertoires
-SRC_ROOT = src/main/java
-SRC_DIR = $(SRC_ROOT)/gamebook
-BIN_DIR = bin
-TEST_DIR = src/test/java/gamebook
-TEST_BIN_DIR = bin/test
-MAIN_CLASS = gamebook.Main
+# # Répertoires
+# SRC_ROOT = src/main/java
+# SRC_DIR = $(SRC_ROOT)/gamebook
+# BIN_DIR = bin
+# TEST_DIR = src/test/java/gamebook
+# TEST_BIN_DIR = bin/test
+# MAIN_CLASS = gamebook.Main
 
-JUNIT_JAR = /path/to/junit.jar
-HAMCREST_JAR = /path/to/hamcrest.jar
+# JUNIT_JAR = /path/to/junit.jar
+# HAMCREST_JAR = /path/to/hamcrest.jar
 
-# Tous les fichiers source Java
-SRC_FILES := $(shell find $(SRC_ROOT) -name "*.java")
+# # Tous les fichiers source Java
+# SRC_FILES := $(shell find $(SRC_ROOT) -name "*.java")
 
-# Fichier indicateur de compilation réussie
-COMPILE_STAMP = $(BIN_DIR)/.compiled.stamp
+# # Fichier indicateur de compilation réussie
+# COMPILE_STAMP = $(BIN_DIR)/.compiled.stamp
 
-# Règle par défaut
-all: compile
+# # Règle par défaut
+# all: compile
 
-# Compilation seulement si nécessaire
-compile: $(COMPILE_STAMP)
+# # Compilation seulement si nécessaire
+# compile: $(COMPILE_STAMP)
 
-$(COMPILE_STAMP): $(SRC_FILES)
-	@echo "Compilation des sources..."
-	@mkdir -p $(BIN_DIR)
-	@javac -d $(BIN_DIR) $(SRC_FILES)
-	@touch $@
+# $(COMPILE_STAMP): $(SRC_FILES)
+# 	@echo "Compilation des sources..."
+# 	@mkdir -p $(BIN_DIR)
+# 	@javac -d $(BIN_DIR) $(SRC_FILES)
+# 	@touch $@
 
-# Compilation des tests
-compile-tests:
-	@echo "Compilation des tests..."
-	@mkdir -p $(TEST_BIN_DIR)
-	@find $(TEST_DIR) -name "*.java" > test_sources.txt
-	@javac -d $(TEST_BIN_DIR) -cp $(BIN_DIR):$(JUNIT_JAR):$(HAMCREST_JAR) @test_sources.txt
-	@rm test_sources.txt
+# # Compilation des tests
+# compile-tests:
+# 	@echo "Compilation des tests..."
+# 	@mkdir -p $(TEST_BIN_DIR)
+# 	@find $(TEST_DIR) -name "*.java" > test_sources.txt
+# 	@javac -d $(TEST_BIN_DIR) -cp $(BIN_DIR):$(JUNIT_JAR):$(HAMCREST_JAR) @test_sources.txt
+# 	@rm test_sources.txt
 
-# Exécution du projet (pas de recompilation forcée)
-run: $(COMPILE_STAMP)
-	@echo "Exécution de l'application..."
-	@java -cp $(BIN_DIR) $(MAIN_CLASS)
+# # Exécution du projet (pas de recompilation forcée)
+# run: $(COMPILE_STAMP)
+# 	@echo "Exécution de l'application..."
+# 	@java -cp $(BIN_DIR) $(MAIN_CLASS)
 
-# Exécution des tests
-test: compile compile-tests
-	@echo "Exécution des tests..."
-	@java -cp $(TEST_BIN_DIR):$(BIN_DIR):$(JUNIT_JAR):$(HAMCREST_JAR) org.junit.runner.JUnitCore gamebook.TestFileParser gamebook.TestGameController gamebook.TestHistory gamebook.TestStory
+# # Exécution des tests
+# test: compile compile-tests
+# 	@echo "Exécution des tests..."
+# 	@java -cp $(TEST_BIN_DIR):$(BIN_DIR):$(JUNIT_JAR):$(HAMCREST_JAR) org.junit.runner.JUnitCore gamebook.TestFileParser gamebook.TestGameController gamebook.TestHistory gamebook.TestStory
 
-# Nettoyage
+# # Nettoyage
+# clean:
+# 	@echo "Nettoyage des fichiers compilés..."
+# 	@rm -rf $(BIN_DIR) $(TEST_BIN_DIR)
+
+
+# Variables
+GRADLE = ./gradlew
+
+# Tâches principales
+.PHONY: all build run clean test jar
+
+all: build
+
+build:
+	$(GRADLE) build
+
+run:
+	$(GRADLE) run
+
+test:
+	$(GRADLE) test
+
+jar:
+	$(GRADLE) jar
+
 clean:
-	@echo "Nettoyage des fichiers compilés..."
-	@rm -rf $(BIN_DIR) $(TEST_BIN_DIR)
+	$(GRADLE) clean
+
+# Pour exécuter directement le jar (si build réussi)
+run-jar:
+	java -jar build/libs/game-book-editor.jar
+
+# Pour forcer la régénération du jar
+rebuild-jar:
+	$(GRADLE) clean jar

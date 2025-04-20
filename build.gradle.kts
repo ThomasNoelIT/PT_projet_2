@@ -31,3 +31,7 @@ tasks.register<Copy>("montefiore") {
     into(rootDir)
     rename(jarFile.get().asFile.name, "GameBookEditor.jar")
 }
+
+tasks.named<JavaExec>("run") {
+    standardInput = System.`in`
+}

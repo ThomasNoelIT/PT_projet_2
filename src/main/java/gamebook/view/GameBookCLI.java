@@ -1,9 +1,8 @@
 package gamebook.view;
-import gamebook.controller.GameBookController;
-
-import gamebook.dto.NodeDTO;
-
 import java.util.Scanner;
+
+import gamebook.controller.GameBookController;
+import gamebook.dto.NodeDTO;
 
 
 public class GameBookCLI {
@@ -19,6 +18,7 @@ public class GameBookCLI {
         while (true) {
             showMenu();
             String choice = scanner.nextLine().trim();
+            System.out.println("\n");
             switch (choice) {
                 case "1" -> loadFile();
                 case "2" -> viewCurrentNode();
@@ -56,6 +56,11 @@ public class GameBookCLI {
     private void loadFile() {
         System.out.print("Enter file path: ");
         String path = scanner.nextLine().trim();
+        if (path.isEmpty()) {
+            System.out.println("File path cannot be empty.");
+            System.out.println("Defaulting to example.mini.twee");
+            path = "example.mini.twee";
+        }
         controller.loadFile(path);
     }
 

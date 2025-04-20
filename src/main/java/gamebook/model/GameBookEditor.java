@@ -1,11 +1,11 @@
 package gamebook.model;
 // or LinkedList if you're using that
-import java.util.*;
+import java.io.IOException;
+import java.util.ArrayDeque;
+import java.util.Deque;
 
 import gamebook.util.FileParser;
 import gamebook.util.FileWriter;
-
-import java.io.IOException;
 
 
 public class GameBookEditor {
@@ -64,7 +64,7 @@ public class GameBookEditor {
     }
 
     public void goToStartNode() {
-        if(story.getNodes().size() == 0){
+        if(story.getNodes().isEmpty()){
             story.addNode(new Node(0, "New start node"));
             story.setStartId(0);
         }
