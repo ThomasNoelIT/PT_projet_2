@@ -1,23 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="gamebook.TestFileParser" tests="16" skipped="0" failures="0" errors="0" timestamp="2025-04-21T09:24:32" hostname="MBP-de-Thomas-8" time="0.067">
+<testsuite name="gamebook.TestFileParser" tests="15" skipped="0" failures="0" errors="0" timestamp="2025-04-21T22:32:08" hostname="MBP-de-Thomas-8" time="0.04">
   <properties/>
-  <testcase name="testInvalidStartIdInStoryData()" classname="gamebook.TestFileParser" time="0.025"/>
-  <testcase name="testMissingStoryData()" classname="gamebook.TestFileParser" time="0.002"/>
-  <testcase name="testActionWithNonNumericTargetId()" classname="gamebook.TestFileParser" time="0.003"/>
+  <testcase name="testInvalidStartIdInStoryData()" classname="gamebook.TestFileParser" time="0.005"/>
+  <testcase name="testActionWithNonNumericTargetId()" classname="gamebook.TestFileParser" time="0.001"/>
   <testcase name="testActionToUndefinedNode()" classname="gamebook.TestFileParser" time="0.001"/>
-  <testcase name="testMultipleActionsSameLine()" classname="gamebook.TestFileParser" time="0.002"/>
-  <testcase name="testMalformedActionLine()" classname="gamebook.TestFileParser" time="0.003"/>
+  <testcase name="testMultipleActionsSameLine()" classname="gamebook.TestFileParser" time="0.001"/>
+  <testcase name="testMalformedActionLine()" classname="gamebook.TestFileParser" time="0.002"/>
   <testcase name="testParseValidFile()" classname="gamebook.TestFileParser" time="0.002"/>
+  <testcase name="testActionWithSpacesAroundArrow()" classname="gamebook.TestFileParser" time="0.002"/>
   <testcase name="testEmptyFile()" classname="gamebook.TestFileParser" time="0.002"/>
   <testcase name="testMissingTitle()" classname="gamebook.TestFileParser" time="0.002"/>
   <testcase name="testEmptyNodeText()" classname="gamebook.TestFileParser" time="0.001"/>
   <testcase name="testMultilineNodeText()" classname="gamebook.TestFileParser" time="0.002"/>
-  <testcase name="testDuplicateNodeId()" classname="gamebook.TestFileParser" time="0.002"/>
+  <testcase name="testDuplicateNodeId()" classname="gamebook.TestFileParser" time="0.003"/>
   <testcase name="testNodeWithOnlyActionsOnSeparateLines()" classname="gamebook.TestFileParser" time="0.001"/>
-  <testcase name="testIOException()" classname="gamebook.TestFileParser" time="0.001"/>
-  <testcase name="testInvalidNodeId()" classname="gamebook.TestFileParser" time="0.002"/>
+  <testcase name="testInvalidNodeId()" classname="gamebook.TestFileParser" time="0.003"/>
   <testcase name="testMultipleStoryTitleBlocks()" classname="gamebook.TestFileParser" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[Warning: could not parse startId from StoryData
-]]></system-err>
+  <system-err><![CDATA[]]></system-err>
 </testsuite>

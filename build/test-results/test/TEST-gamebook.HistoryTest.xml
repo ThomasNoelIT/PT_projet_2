@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="gamebook.HistoryTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2025-04-21T22:32:08" hostname="MBP-de-Thomas-8" time="0.019">
+  <properties/>
+  <testcase name="testRecordStepNullMultipleTimes()" classname="gamebook.HistoryTest" time="0.001"/>
+  <testcase name="testGetChoicesReturnsReferenceNotCopy()" classname="gamebook.HistoryTest" time="0.0"/>
+  <testcase name="testClearAfterSetters()" classname="gamebook.HistoryTest" time="0.0"/>
+  <testcase name="testRecordStep_withoutAction()" classname="gamebook.HistoryTest" time="0.0"/>
+  <testcase name="testInitialHistoryIsEmpty()" classname="gamebook.HistoryTest" time="0.001"/>
+  <testcase name="testRecordNodeOnly()" classname="gamebook.HistoryTest" time="0.0"/>
+  <testcase name="testMultipleStepsWithActionsAndNodes()" classname="gamebook.HistoryTest" time="0.001"/>
+  <testcase name="testSetChoicesReplacesPreviousOnes()" classname="gamebook.HistoryTest" time="0.0"/>
+  <testcase name="testSetVisitedNodesAndChoices()" classname="gamebook.HistoryTest" time="0.001"/>
+  <testcase name="testSetEmptyLists()" classname="gamebook.HistoryTest" time="0.0"/>
+  <testcase name="testSetVisitedNodesReplacesPreviousOnes()" classname="gamebook.HistoryTest" time="0.0"/>
+  <testcase name="testRecordStep_withAction()" classname="gamebook.HistoryTest" time="0.0"/>
+  <testcase name="testClearHistory()" classname="gamebook.HistoryTest" time="0.0"/>
+  <testcase name="testImmutabilityOfReturnedLists()" classname="gamebook.HistoryTest" time="0.001"/>
+  <testcase name="testGetVisitedNodesReturnsReferenceNotCopy()" classname="gamebook.HistoryTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

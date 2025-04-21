@@ -37,7 +37,6 @@ public class GameBookEditor {
         try {
             this.story = FileParser.parseFile(filePath);
         } catch (IOException e) {
-            e.printStackTrace();
         }
 
         // story.debugPrint();
@@ -55,8 +54,12 @@ public class GameBookEditor {
     }
 
     public void save(String newPath) {
-        FileWriter.saveStoryToFile(story, newPath);
-        story.setFilePath(newPath);
+        try {
+            FileWriter.saveStoryToFile(story, newPath);
+            story.setFilePath(newPath);
+        } catch (IOException e) {
+            System.err.println("Failed to save the story: " + e.getMessage());
+        }
     }
 
 

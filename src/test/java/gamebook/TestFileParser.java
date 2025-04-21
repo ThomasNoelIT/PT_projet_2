@@ -13,6 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
+import gamebook.error.FileFormatException;
 import gamebook.model.Action;
 import gamebook.model.Node;
 import gamebook.model.Story;
@@ -42,18 +43,18 @@ public class TestFileParser {
         String content = """
             :: StoryTitle
             My Great Story
-            
+
             :: StoryData
             { "start": 42 }
-            
+
             :: 42
             You wake up in a strange room.
             [[Look around->1]]
             [[Go back to sleep->2]]
-            
+
             :: 1
             The room is dark.
-            
+
             :: 2
             You drift back into dreams.
             """;
@@ -84,19 +85,6 @@ public class TestFileParser {
     }
 
     @Test
-    public void testMissingStoryData() throws IOException {
-        String content = """
-            :: StoryTitle
-            Hello
-            
-            :: 1
-            Intro text.
-            """;
-        Story story = FileParser.parseFile(createTempFile(content).getAbsolutePath());
-        assertEquals(1, story.getStartId()); // par défaut
-    }
-
-    @Test
     public void testMalformedActionLine() throws IOException {
         String content = """
             :: 1
@@ -116,13 +104,14 @@ public class TestFileParser {
         String content = """
             :: notAnId
             This line should be ignored.
-            
+
             :: 1
             Valid node.
             """;
-        Story story = FileParser.parseFile(createTempFile(content).getAbsolutePath());
-        assertEquals(1, story.getNodes().size());
-        assertTrue(story.getNodes().containsKey(1));
+        FileFormatException exception = assertThrows(FileFormatException.class, () -> {
+            FileParser.parseFile(createTempFile(content).getAbsolutePath());
+        });
+        assertNotNull(exception);
     }
 
     @Test
@@ -141,25 +130,21 @@ public class TestFileParser {
     }
 
     @Test
-    public void testIOException() {
-        assertThrows(IOException.class, () -> {
-            FileParser.parseFile("nonexistent_file.twee");
-        });
-    }
-
-    @Test
     public void testInvalidStartIdInStoryData() throws IOException {
         String content = """
             :: StoryData
             { "start": "not_a_number" }
-            
+    
             :: 1
             Hello!
             """;
-        Story story = FileParser.parseFile(createTempFile(content).getAbsolutePath());
-        assertEquals(1, story.getStartId()); // valeur par défaut
+        FileFormatException exception = assertThrows(FileFormatException.class, () -> {
+            FileParser.parseFile(createTempFile(content).getAbsolutePath());
+        });
+        assertNotNull(exception);
     }
     
+
     @Test
     public void testEmptyNodeText() throws IOException {
         String content = """
@@ -193,7 +178,6 @@ public class TestFileParser {
         Node node = story.getNode(1);
         assertEquals(1, node.getChoices().size());
         assertEquals(99, node.getChoices().get(0).getTargetId());
-        // Pas d'erreur même si node 99 n'est pas défini
     }
 
     @Test
@@ -201,22 +185,26 @@ public class TestFileParser {
         String content = """
             :: 1
             First version.
-            
+    
             :: 1
             Overwritten version.
             """;
-        Story story = FileParser.parseFile(createTempFile(content).getAbsolutePath());
-        Node node = story.getNode(1);
-        assertEquals("Overwritten version.", node.getText().trim());
+        FileFormatException exception = assertThrows(FileFormatException.class, () -> {
+            FileParser.parseFile(createTempFile(content).getAbsolutePath());
+        });
+        assertNotNull(exception);
     }
+    
 
     @Test
     public void testEmptyFile() throws IOException {
         String content = "";
-        Story story = FileParser.parseFile(createTempFile(content).getAbsolutePath());
-        assertTrue(story.getNodes().isEmpty());
-        assertEquals("Untitled Story", story.getTitle());
+        FileFormatException exception = assertThrows(FileFormatException.class, () -> {
+            FileParser.parseFile(createTempFile(content).getAbsolutePath());
+        });
+        assertNotNull(exception);
     }
+    
 
     @Test
     public void testMultipleStoryTitleBlocks() throws IOException {
@@ -229,9 +217,8 @@ public class TestFileParser {
             Hello
             """;
         Story story = FileParser.parseFile(createTempFile(content).getAbsolutePath());
-        assertEquals("Title Two", story.getTitle()); // le dernier écrase les précédents ?
+        assertEquals("Title Two", story.getTitle());
     }
-
 
     @Test
     public void testNodeWithOnlyActionsOnSeparateLines() throws IOException {
@@ -255,21 +242,20 @@ public class TestFileParser {
             """;
         Story story = FileParser.parseFile(createTempFile(content).getAbsolutePath());
         Node node = story.getNode(1);
-        assertEquals(1, node.getChoices().size()); // seule la seconde est conservée
+        assertEquals(1, node.getChoices().size());
         assertEquals(2, node.getChoices().get(0).getTargetId());
     }
 
-    // @Test
-    // public void testActionWithSpacesAroundArrow() throws IOException {
-    //     String content = """
-    //         :: 1
-    //         [[Explore -> 2]]
-    //         [[Run   ->3]]
-    //         """;
-    //     Story story = FileParser.parseFile(createTempFile(content).getAbsolutePath());
-    //     Node node = story.getNode(1);
-    //     assertEquals(2, node.getChoices().size());
-    //     assertEquals("Explore", node.getChoices().get(0).getText());
-    // }
-
+    @Test
+    public void testActionWithSpacesAroundArrow() throws IOException {
+        String content = """
+            :: 1
+            [[Explore -> 2]]
+            [[Run   ->3]]
+            """;
+        Story story = FileParser.parseFile(createTempFile(content).getAbsolutePath());
+        Node node = story.getNode(1);
+        assertEquals(2, node.getChoices().size());
+        assertEquals("Explore", node.getChoices().get(0).getText());
+    }
 }

@@ -4,11 +4,11 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class ModifyNodeIdsCommand implements Command {
-    private Story story;
-    private int from;
-    private int to;
-    private int diff;
-    private Map<Integer, Integer> oldNodeIds;
+    private final Story story;
+    private final int from;
+    private final int to;
+    private final int diff;
+    private final Map<Integer, Integer> oldNodeIds;
 
     public ModifyNodeIdsCommand(Story story, int from, int to, int diff) {
         this.story = story;

@@ -28,7 +28,7 @@ public class Story {
     }
 
     public String getFilePath() {
-        return filePath;
+        return this.filePath;
     }
 
     public void setFilePath(String path) {
@@ -36,7 +36,7 @@ public class Story {
     }
 
     public int getStartId() {
-        return startId;
+        return this.startId;
     }
 
     public void setStartId(int startId) {
@@ -44,7 +44,7 @@ public class Story {
     }
 
     public Map<Integer, Node> getNodes() {
-        return nodes;
+        return this.nodes;
     }
 
     public void setNodes(Map<Integer, Node> nodes) {
@@ -53,19 +53,19 @@ public class Story {
 
     // MÉTHODES MÉTIER
     public Node getNode(int id) {
-        return nodes.get(id);
+        return this.nodes.get(id);
     }
 
     public void addNode(Node node) {
-        nodes.put(node.getId(), node);
+        this.nodes.put(node.getId(), node);
     }
 
     public void removeNode(int id) {
-        nodes.remove(id);
+        this.nodes.remove(id);
     }
 
     public boolean hasNode(int id) {
-        return nodes.containsKey(id);
+        return this.nodes.containsKey(id);
     }
 
     // ✅ CLONE PROFOND : utilisé pour le pattern Memento

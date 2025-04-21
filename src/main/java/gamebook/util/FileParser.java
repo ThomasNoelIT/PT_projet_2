@@ -10,6 +10,8 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import gamebook.error.CommandExecutionException;
+import gamebook.error.FileFormatException;
 import gamebook.model.Action;
 import gamebook.model.Node;
 import gamebook.model.Story;
@@ -27,12 +29,11 @@ public class FileParser {
             StringBuilder currentText = new StringBuilder();
             List<Action> currentActions = new ArrayList<>();
 
-            Pattern actionPattern = Pattern.compile("\\[\\[(.*?)\\-\\>(\\d+)\\]\\]");
+            Pattern actionPattern = Pattern.compile("\\[\\[(.*?)\\s*->\\s*(\\d+)\\]\\]");
 
             while ((line = reader.readLine()) != null) {
                 line = line.trim();
 
-                // Nouveau bloc
                 if (line.startsWith("::")) {
                     // Sauvegarde du bloc précédent
                     if (currentNodeId != -1) {
@@ -48,40 +49,59 @@ public class FileParser {
 
                     if (header.equalsIgnoreCase("StoryTitle")) {
                         String titleLine = reader.readLine();
-                        if (titleLine != null) {
+                        if (titleLine != null && !titleLine.trim().isEmpty()) {
                             title = titleLine.trim();
+                        } else if (titleLine == null) {
+                            throw FileFormatException.missingTitle();
                         } else {
-                            System.err.println("Warning: missing title after :: StoryTitle");
+                            throw FileFormatException.emptyTitle();
                         }
+
                     } else if (header.equalsIgnoreCase("StoryData")) {
                         String jsonLine = reader.readLine();
                         if (jsonLine != null && jsonLine.contains("\"start\"")) {
                             try {
                                 startId = Integer.parseInt(jsonLine.replaceAll("[^0-9]", ""));
                             } catch (NumberFormatException e) {
-                                System.err.println("Warning: could not parse startId from StoryData");
+                                throw FileFormatException.invalidStartId(jsonLine);
                             }
                         } else {
-                            System.err.println("Warning: missing or malformed line after :: StoryData");
+                            throw FileFormatException.missingStoryData();
                         }
+
                     } else {
                         try {
                             currentNodeId = Integer.parseInt(header);
+                            if (nodes.containsKey(currentNodeId)) {
+                                throw FileFormatException.duplicateNodeId(currentNodeId);
+                            }
                         } catch (NumberFormatException e) {
-                            currentNodeId = -1; // ligne malformée
+                            throw FileFormatException.invalidNodeId(header);
                         }
                     }
-                    
+
                 } else {
-                    // Texte ou action
                     Matcher matcher = actionPattern.matcher(line);
                     if (matcher.find()) {
-                        // Il peut y avoir plusieurs actions sur une ligne
                         matcher.reset();
                         while (matcher.find()) {
                             String actionText = matcher.group(1).trim();
-                            int targetId = Integer.parseInt(matcher.group(2).trim());
-                            currentActions.add(new Action(actionText, targetId));
+                            String targetIdStr = matcher.group(2).trim();
+                            try {
+                                int targetId = Integer.parseInt(targetIdStr);
+                                if (targetId <= 0) {
+                                    throw CommandExecutionException.invalidNodeId(targetId);
+                                }
+                                Action newAction = new Action(actionText, targetId);
+                                if (currentActions.contains(newAction)) {
+                                    throw FileFormatException.duplicateAction(actionText, currentNodeId);
+                                }
+                                currentActions.add(newAction);
+                            } catch (NumberFormatException e) {
+                                throw FileFormatException.invalidActionTarget(line);
+                            } catch (CommandExecutionException e) {
+                                throw new CommandExecutionException("Action refers to invalid target node with ID " + targetIdStr);
+                            }
                         }
                     } else {
                         currentText.append(line).append("\n");
@@ -96,11 +116,20 @@ public class FileParser {
                 nodes.put(currentNodeId, node);
             }
 
-            // Création de l'histoire
+            if (nodes.isEmpty()) {
+                throw FileFormatException.emptyFile();
+            }
+
             Story story = new Story(title, startId);
             story.setNodes(nodes);
             story.setFilePath(filePath);
             return story;
+        } catch (IOException e) {
+            throw FileFormatException.ioError(e.getMessage());
+        } catch (FileFormatException e) {
+            throw e;
+        } catch (Exception e) {
+            throw FileFormatException.unexpectedLineFormat(e.getMessage());
         }
     }
 }

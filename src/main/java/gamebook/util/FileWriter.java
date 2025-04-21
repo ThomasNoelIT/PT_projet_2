@@ -1,19 +1,42 @@
 package gamebook.util;
 
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.IOException;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.Map;
+
+import gamebook.error.CommandExecutionException;
+import gamebook.error.FileFormatException;
 import gamebook.model.Action;
 import gamebook.model.Node;
 import gamebook.model.Story;
 
-import java.io.BufferedWriter;
-import java.io.IOException;
-import java.util.List;
-import java.util.Map;
-
 public class FileWriter {
 
+    public static void saveStoryToFile(Story story) throws IOException, FileFormatException {
+        // Appel de la méthode avec filePath généré (temporaire)
+        saveStoryToFile(story, "");
+    }
+    
+
     // Sauvegarde d'une histoire entière dans le format Twee
-    public static void saveStoryToFile(Story story, String filePath) {
+    public static void saveStoryToFile(Story story, String filePath) throws IOException, FileFormatException {
+
+        if (filePath == null || filePath.isEmpty()) {
+            File tempFile = File.createTempFile("story_", ".txt");
+            tempFile.deleteOnExit(); // Assure que le fichier sera supprimé à la fin de l'exécution
+            filePath = tempFile.getAbsolutePath();
+        }
+
         try (BufferedWriter writer = new BufferedWriter(new java.io.FileWriter(filePath))) {
+
+            // Vérifier que le titre de l'histoire est valide
+            if (story.getTitle() == null || story.getTitle().isEmpty()) {
+                throw FileFormatException.missingTitle();
+            }
 
             // Écriture du titre
             writer.write(":: StoryTitle\n");
@@ -21,16 +44,28 @@ public class FileWriter {
 
             // Écriture des métadonnées
             writer.write("\n:: StoryData\n");
+            if (story.getStartId() <= 0) {
+                throw FileFormatException.invalidStartId(String.valueOf(story.getStartId()));
+            }
             writer.write("{ \"start\": " + story.getStartId() + " }\n");
 
             // Écriture des noeuds
             for (Map.Entry<Integer, Node> entry : story.getNodes().entrySet()) {
                 Node node = entry.getValue();
 
+                // Vérifier que l'ID du noeud est valide
+                if (node.getId() <= 0) {
+                    throw FileFormatException.invalidNodeId(":: " + node.getId());
+                }
+
                 writer.write("\n:: " + node.getId() + "\n");
 
                 // Texte du noeud
-                for (String line : node.getText().split("\n")) {
+                String nodeText = node.getText().trim();
+                if (nodeText.isEmpty()) {
+                    throw FileFormatException.missingNodeText(node.getId());
+                }
+                for (String line : nodeText.split("\n")) {
                     writer.write(line.trim() + "\n");
                 }
 
@@ -38,21 +73,23 @@ public class FileWriter {
                 List<Action> actions = node.getChoices();
                 if (actions != null) {
                     for (Action action : actions) {
+                        if (action.getTargetId() <= 0) {
+                            throw CommandExecutionException.invalididTarget(action.getTargetId());
+                        }
                         writer.write("[[" + action.getText() + "->" + action.getTargetId() + "]]\n");
                     }
                 }
             }
 
         } catch (IOException e) {
-            System.err.println("Erreur lors de l'écriture de l'histoire : " + e.getMessage());
+            throw CommandExecutionException.fileSaveError(filePath, e);
         }
     }
 
-    // Ton ancienne méthode : Sauvegarde d’un historique de partie
-    public static void saveHistoryToFile(History history, String filePath) {
+    public static void saveHistoryToFile(History history, String filePath) throws CommandExecutionException {
         try (BufferedWriter writer = new BufferedWriter(new java.io.FileWriter(filePath, true))) {
-            java.time.LocalDateTime now = java.time.LocalDateTime.now();
-            java.time.format.DateTimeFormatter formatter = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+            LocalDateTime now = LocalDateTime.now();
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
             writer.write("=== Partie du " + now.format(formatter) + " ===\n\n");
 
@@ -73,7 +110,8 @@ public class FileWriter {
 
             writer.write("\n\n");
         } catch (IOException e) {
-            System.err.println("Erreur lors de l'écriture du fichier : " + e.getMessage());
+            throw CommandExecutionException.fileSaveError(filePath, e);
         }
     }
+
 }

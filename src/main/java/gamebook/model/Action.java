@@ -25,6 +25,7 @@ public class Action {
         this.targetId = targetId;
     }
 
+    @Override
     public String toString(){
         return "[[" + text + "->" + targetId + "]]";
     }
