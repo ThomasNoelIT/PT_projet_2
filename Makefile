@@ -56,7 +56,7 @@
 GRADLE = ./gradlew
 
 # Tâches principales
-.PHONY: all build run clean test jar
+.PHONY: all build run clean test jar montefiore run-jar rebuild-jar
 
 all: build
 
@@ -70,15 +70,23 @@ test:
 	$(GRADLE) test
 
 jar:
-	$(GRADLE) jar
+	$(GRADLE) montefiore
 
 clean:
 	$(GRADLE) clean
 
-# Pour exécuter directement le jar (si build réussi)
+# Pour exécuter directement le jar renommé (si montefiore a été appelé)
 run-jar:
-	java -jar build/libs/game-book-editor.jar
+	java -jar GameBookEditor.jar
 
-# Pour forcer la régénération du jar
+# Pour forcer la régénération du jar avec le nom personnalisé
 rebuild-jar:
-	$(GRADLE) clean jar
+	$(GRADLE) clean montefiore
+
+# Ouvre le rapport de test HTML dans le navigateur
+test-report:
+	open build/reports/tests/test/index.html
+
+test-all:
+	$(GRADLE) test
+	open build/reports/tests/test/index.html

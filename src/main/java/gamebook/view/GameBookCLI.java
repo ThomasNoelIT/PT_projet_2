@@ -116,6 +116,11 @@ public class GameBookCLI {
     private void saveStory() {
         System.out.print("File name to save to: ");
         String path = scanner.nextLine().trim();
+        if (path.isEmpty()) {
+            System.out.println("File path cannot be empty.");
+            System.out.println("Defaulting to example.mini.twee");
+            path = "example.mini.twee";
+        }
         controller.save(path);
         System.out.println("Story saved.");
     }

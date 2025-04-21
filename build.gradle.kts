@@ -1,3 +1,6 @@
+import org.gradle.api.tasks.compile.JavaCompile
+import org.gradle.jvm.tasks.Jar
+
 plugins {
     java
     application
@@ -9,6 +12,10 @@ java {
     }
 }
 
+repositories {
+    mavenCentral() 
+}
+
 application {
     mainClass.set("gamebook.view.Main")
 }
@@ -17,7 +24,17 @@ tasks.withType<JavaCompile>().configureEach {
     options.encoding = "UTF-8"
 }
 
-tasks.jar {
+dependencies {
+    // Dépendances de test JUnit
+    testImplementation("org.junit.jupiter:junit-jupiter-api:5.10.0")
+    testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:5.10.0")
+}
+
+tasks.test {
+    useJUnitPlatform()
+}
+
+tasks.named<Jar>("jar") {
     manifest {
         attributes["Main-Class"] = "gamebook.view.Main"
     }

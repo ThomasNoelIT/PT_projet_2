@@ -1,15 +1,18 @@
 package gamebook.util;
 
-import gamebook.model.Action;
-import gamebook.model.Node;
-import gamebook.model.Story;
-
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+
+import gamebook.model.Action;
+import gamebook.model.Node;
+import gamebook.model.Story;
 
 public class FileParser {
 
@@ -44,11 +47,22 @@ public class FileParser {
                     String header = line.substring(2).trim();
 
                     if (header.equalsIgnoreCase("StoryTitle")) {
-                        title = reader.readLine().trim();
+                        String titleLine = reader.readLine();
+                        if (titleLine != null) {
+                            title = titleLine.trim();
+                        } else {
+                            System.err.println("Warning: missing title after :: StoryTitle");
+                        }
                     } else if (header.equalsIgnoreCase("StoryData")) {
-                        String json = reader.readLine().trim();
-                        if (json.contains("\"start\"")) {
-                            startId = Integer.parseInt(json.replaceAll("[^0-9]", ""));
+                        String jsonLine = reader.readLine();
+                        if (jsonLine != null && jsonLine.contains("\"start\"")) {
+                            try {
+                                startId = Integer.parseInt(jsonLine.replaceAll("[^0-9]", ""));
+                            } catch (NumberFormatException e) {
+                                System.err.println("Warning: could not parse startId from StoryData");
+                            }
+                        } else {
+                            System.err.println("Warning: missing or malformed line after :: StoryData");
                         }
                     } else {
                         try {
@@ -57,6 +71,7 @@ public class FileParser {
                             currentNodeId = -1; // ligne malformée
                         }
                     }
+                    
                 } else {
                     // Texte ou action
                     Matcher matcher = actionPattern.matcher(line);

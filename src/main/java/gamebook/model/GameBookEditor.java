@@ -39,6 +39,10 @@ public class GameBookEditor {
         } catch (IOException e) {
             e.printStackTrace();
         }
+
+        // story.debugPrint();
+
+
         this.currentNode = story.getNode(story.getStartId());
 
         // Clear les anciennes opérations

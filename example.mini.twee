@@ -5,8 +5,7 @@ A Night at the Library
 { "start": 1 }
 
 :: 1
-You're standing in front of the university library. It's almost midnight.
-You could go inside to study, or go back to your dorm.
+test
 [[Enter the library->2]]
 [[Go back to the dorm->3]]
 

@@ -20,7 +20,7 @@ public class Story {
 
     // GETTERS & SETTERS
     public String getTitle() {
-        return title;
+        return this.title;
     }
 
     public void setTitle(String title) {
@@ -97,4 +97,45 @@ public class Story {
 
         return sb.toString();
     }
+
+        // public void debugPrint() {
+        //     System.out.println("=== Story Debug Print ===");
+        //     System.out.println("Title: " + title);
+        //     System.out.println("Start Node ID: " + startId);
+        //     System.out.println("File Path: " + (filePath != null ? filePath : "N/A"));
+        //     System.out.println("Total Nodes: " + nodes.size());
+        //     System.out.println("-------------------------");
+    
+        //     for (Map.Entry<Integer, Node> entry : nodes.entrySet()) {
+        //         Node node = entry.getValue();
+        //         System.out.println("Node ID: " + node.getId());
+        //         System.out.println("Text:");
+        //         System.out.println(node.getText());
+        //         if (!node.getChoices().isEmpty()) {
+        //             System.out.println("Choices:");
+        //             for (Action action : node.getChoices()) {
+        //                 System.out.println("  - " + action.getText() + " -> " + action.getTargetId());
+        //             }
+        //         } else {
+        //             System.out.println("No choices.");
+        //         }
+        //         System.out.println("-------------------------");
+        //     }
+        // }
+
+        public void printStory() {
+            System.out.println("Story Title: " + title);
+            System.out.println("Start ID: " + startId);
+            for (Map.Entry<Integer, Node> entry : nodes.entrySet()) {
+                Node node = entry.getValue();
+                System.out.println("Node ID: " + node.getId());
+                System.out.println("Text:\n" + node.getText());
+                for (Action action : node.getChoices()) {
+                    System.out.println(" - Choice: " + action.getText() + " -> " + action.getTargetId());
+                }
+                System.out.println("----------");
+            }
+        }
+        
+    
 }
