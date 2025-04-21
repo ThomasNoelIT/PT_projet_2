@@ -18,7 +18,7 @@ public class GameBookCLI {
         while (true) {
             showMenu();
             String choice = scanner.nextLine().trim();
-            System.out.println("\n");
+            // System.out.println("\n");
             switch (choice) {
                 case "1" -> loadFile();
                 case "2" -> viewCurrentNode();

@@ -64,7 +64,7 @@ build:
 	$(GRADLE) build
 
 run:
-	$(GRADLE) run
+	$(GRADLE) run --console=plain
 
 test:
 	$(GRADLE) test
