@@ -1,3 +1,4 @@
+// File: gamebook/util/History.java
 package gamebook.util;
 
 import java.util.ArrayList;
@@ -18,30 +19,21 @@ public class History {
     }
 
     public void recordStep(Node node, Action action) {
-        try {
-            if (node == null) {
-                throw new InvalidHistoryException("Le nœud ne peut pas être null.");
-            }
-            visitedNodes.add(node);
+        if (node == null) {
+            throw InvalidHistoryException.nullNodeRecorded();
+        }
+        visitedNodes.add(node);
 
-            if (action != null) {
-                choices.add(action);
-            }
-
-        } catch (InvalidHistoryException e) {
-            System.err.println("Erreur lors de l'enregistrement de l'étape : " + e.getMessage());
+        if (action != null) {
+            choices.add(action);
         }
     }
 
     public void recordNodeOnly(Node node) {
-        try {
-            if (node == null) {
-                throw new InvalidHistoryException("Le nœud ne peut pas être null.");
-            }
-            visitedNodes.add(node);
-        } catch (InvalidHistoryException e) {
-            System.err.println("Erreur lors de l'enregistrement du nœud : " + e.getMessage());
+        if (node == null) {
+            throw InvalidHistoryException.nullNodeWithoutAction();
         }
+        visitedNodes.add(node);
     }
 
     public List<Node> getVisitedNodes() {
@@ -62,26 +54,42 @@ public class History {
     }
 
     public void setVisitedNodes(List<Node> visitedNodes) {
-        try {
-            if (visitedNodes == null) {
-                throw new InvalidHistoryException("La liste des nœuds visités ne peut pas être null.");
-            }
-            this.visitedNodes.clear();
-            this.visitedNodes.addAll(visitedNodes);
-        } catch (InvalidHistoryException e) {
-            System.err.println("Erreur lors du paramétrage des nœuds visités : " + e.getMessage());
+        if (visitedNodes == null) {
+            throw InvalidHistoryException.nullVisitedNodesList();
         }
+    
+        for (Node node : visitedNodes) {
+            if (node == null) {
+                throw InvalidHistoryException.nullNodeInVisitedList();
+            }
+        }
+    
+        this.visitedNodes.clear();
+        this.visitedNodes.addAll(visitedNodes);
     }
 
     public void setChoices(List<Action> choices) {
-        try {
-            if (choices == null) {
-                throw new InvalidHistoryException("La liste des choix ne peut pas être null.");
+        if (choices == null) {
+            throw new NullPointerException("Choices list cannot be null.");
+        }
+    
+        for (Action action : choices) {
+            if (action == null) {
+                throw InvalidHistoryException.nullActionInChoicesList();            
             }
-            this.choices.clear();
-            this.choices.addAll(choices);
-        } catch (InvalidHistoryException e) {
-            System.err.println("Erreur lors du paramétrage des choix : " + e.getMessage());
+        }
+    
+        this.choices.clear();
+        this.choices.addAll(choices);
+    }
+
+
+    public void checkConsistency() {
+        if (visitedNodes.size() != choices.size()) {
+            throw InvalidHistoryException.inconsistentHistory();
         }
     }
 }
+
+
+    

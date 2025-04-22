@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="gamebook.FileWriterTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2025-04-21T22:32:08" hostname="MBP-de-Thomas-8" time="0.07">
+<testsuite name="gamebook.FileWriterTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2025-04-22T19:35:20" hostname="MBP-de-Thomas-8" time="0.036">
   <properties/>
-  <testcase name="testSaveStory_multilineText()" classname="gamebook.FileWriterTest" time="0.026"/>
+  <testcase name="testSaveStory_multilineText()" classname="gamebook.FileWriterTest" time="0.006"/>
   <testcase name="testSaveStory_emptyTitle()" classname="gamebook.FileWriterTest" time="0.002"/>
-  <testcase name="testSaveStory_unicodeSupport()" classname="gamebook.FileWriterTest" time="0.006"/>
-  <testcase name="testSaveStory_nullOrEmptyActions()" classname="gamebook.FileWriterTest" time="0.002"/>
-  <testcase name="testSaveHistoryToFile_basicHistory()" classname="gamebook.FileWriterTest" time="0.022"/>
+  <testcase name="testSaveStory_unicodeSupport()" classname="gamebook.FileWriterTest" time="0.005"/>
+  <testcase name="testSaveStory_nullOrEmptyActions()" classname="gamebook.FileWriterTest" time="0.001"/>
+  <testcase name="testSaveHistoryToFile_basicHistory()" classname="gamebook.FileWriterTest" time="0.017"/>
   <testcase name="testSaveStory_invalidPath()" classname="gamebook.FileWriterTest" time="0.002"/>
-  <testcase name="testSaveStoryToFile_basicStory()" classname="gamebook.FileWriterTest" time="0.002"/>
+  <testcase name="testSaveStoryToFile_basicStory()" classname="gamebook.FileWriterTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

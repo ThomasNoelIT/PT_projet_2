@@ -1,13 +1,18 @@
 
 package gamebook;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
+import gamebook.error.FileFormatException;
+import gamebook.error.InvalidHistoryException;
 import gamebook.model.Action;
 import gamebook.model.Node;
 import gamebook.util.History;
@@ -222,4 +227,62 @@ public class HistoryTest {
         assertEquals(0, history.getChoices().size());
     }
 
+    @Test
+    public void testSetVisitedNodesWithNullInside() {
+        History history = new History();
+        List<Node> nodes = new ArrayList<>();
+        nodes.add(null);
+
+        assertThrows(InvalidHistoryException.class, () -> {
+            history.setVisitedNodes(nodes);
+        });
+    }
+
+    @Test
+    public void testSetVisitedNodesNullList() {
+        History history = new History();
+        assertThrows(InvalidHistoryException.class, () -> history.setVisitedNodes(null));
+    }
+    @Test
+    public void testVisitedNodesAlwaysAtLeastChoicesSize() {
+        History history = new History();
+
+        history.recordStep(new Node(1, "A"), new Action("X", 2));
+        history.recordNodeOnly(new Node(2, "B"));
+        history.recordStep(new Node(3, "C"), null);
+
+        assertTrue(history.getVisitedNodes().size() >= history.getChoices().size());
+    }
+
+    @Test
+    public void testSetThenRecordStep() {
+        History history = new History();
+
+        history.setVisitedNodes(List.of(new Node(1, "Old")));
+        history.setChoices(List.of(new Action("OldAction", 2)));
+
+        Node newNode = new Node(2, "New");
+        Action newAction = new Action("NewAction", 3);
+
+        history.recordStep(newNode, newAction);
+
+        assertEquals(2, history.getVisitedNodes().size());
+        assertEquals(2, history.getChoices().size());
+        assertEquals(newNode, history.getVisitedNodes().get(1));
+        assertEquals(newAction, history.getChoices().get(1));
+    }
+
+    @Test
+    public void testRecordManySteps() {
+        History history = new History();
+
+        for (int i = 0; i < 1000; i++) {
+            Node node = new Node(i, "Node " + i);
+            Action action = new Action("Action " + i, i + 1);
+            history.recordStep(node, action);
+        }
+
+        assertEquals(1000, history.getVisitedNodes().size());
+        assertEquals(1000, history.getChoices().size());
+    }
 }

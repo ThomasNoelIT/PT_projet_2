@@ -16,11 +16,6 @@ public class InvalidHistoryException extends RuntimeException {
         return new InvalidHistoryException("Cannot go back, no previous node recorded.");
     }
 
-    // Thrown when the sizes of visited nodes and actions are inconsistent
-    public static InvalidHistoryException inconsistentHistory() {
-        return new InvalidHistoryException("Mismatch between visited nodes and recorded actions.");
-    }
-
     // Thrown when attempting to access a node at an invalid index
     public static InvalidHistoryException invalidIndex(int index) {
         return new InvalidHistoryException("Tried to access history at invalid index: " + index + ".");
@@ -30,4 +25,33 @@ public class InvalidHistoryException extends RuntimeException {
     public static InvalidHistoryException unexpectedCurrentNode(int expectedId, int actualId) {
         return new InvalidHistoryException("Expected current node ID " + expectedId + " but got " + actualId + ".");
     }
+    
+    public static InvalidHistoryException nullNodeRecorded() {
+        return new InvalidHistoryException("Tried to record a null node in history.");
+    }
+
+    public static InvalidHistoryException nullNodeWithoutAction() {
+        return new InvalidHistoryException("Tried to record a null node (without action) in history.");
+    }
+
+    public static InvalidHistoryException nullVisitedNodesList() {
+        return new InvalidHistoryException("Visited nodes list cannot be null.");
+    }
+
+    public static InvalidHistoryException nullNodeInVisitedList() {
+        return new InvalidHistoryException("Visited nodes list contains null.");
+    }
+
+    public static InvalidHistoryException nullChoicesList() {
+        return new InvalidHistoryException("Choices list cannot be null.");
+    }
+
+    public static InvalidHistoryException nullActionInChoicesList() {
+        return new InvalidHistoryException("Choices list contains null.");
+    }
+
+    public static InvalidHistoryException inconsistentHistory() {
+        return new InvalidHistoryException("Inconsistent history: number of visited nodes does not match number of choices.");
+    }
+
 }

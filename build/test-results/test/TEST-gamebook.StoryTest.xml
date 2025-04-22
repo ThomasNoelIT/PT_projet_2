@@ -1,21 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="gamebook.StoryTest" tests="19" skipped="0" failures="0" errors="0" timestamp="2025-04-21T22:32:08" hostname="MBP-de-Thomas-8" time="0.023">
+<testsuite name="gamebook.StoryTest" tests="19" skipped="0" failures="0" errors="0" timestamp="2025-04-22T19:35:20" hostname="MBP-de-Thomas-8" time="0.018">
   <properties/>
   <testcase name="testGetNonExistentNodeReturnsNull()" classname="gamebook.StoryTest" time="0.001"/>
   <testcase name="testPrintStoryDoesNotThrow()" classname="gamebook.StoryTest" time="0.003"/>
   <testcase name="testFilePathOverwrite()" classname="gamebook.StoryTest" time="0.0"/>
-  <testcase name="testAddAndGetNode()" classname="gamebook.StoryTest" time="0.001"/>
-  <testcase name="testConstructorAndGetters()" classname="gamebook.StoryTest" time="0.001"/>
-  <testcase name="testDeepCopyIndependence()" classname="gamebook.StoryTest" time="0.002"/>
+  <testcase name="testAddAndGetNode()" classname="gamebook.StoryTest" time="0.0"/>
+  <testcase name="testConstructorAndGetters()" classname="gamebook.StoryTest" time="0.0"/>
+  <testcase name="testDeepCopyIndependence()" classname="gamebook.StoryTest" time="0.001"/>
   <testcase name="testFilePathDefaultIsNull()" classname="gamebook.StoryTest" time="0.001"/>
   <testcase name="testFilePathSetToNull()" classname="gamebook.StoryTest" time="0.0"/>
-  <testcase name="testDeepCopyActionIndependence2()" classname="gamebook.StoryTest" time="0.001"/>
+  <testcase name="testDeepCopyActionIndependence2()" classname="gamebook.StoryTest" time="0.0"/>
   <testcase name="testToFileFormatOutput()" classname="gamebook.StoryTest" time="0.001"/>
-  <testcase name="testFilePathCopiedInDeepCopy()" classname="gamebook.StoryTest" time="0.001"/>
-  <testcase name="testHasNode()" classname="gamebook.StoryTest" time="0.001"/>
+  <testcase name="testFilePathCopiedInDeepCopy()" classname="gamebook.StoryTest" time="0.0"/>
+  <testcase name="testHasNode()" classname="gamebook.StoryTest" time="0.0"/>
   <testcase name="testRemoveNode()" classname="gamebook.StoryTest" time="0.001"/>
-  <testcase name="testToFileFormatWithMultilineText()" classname="gamebook.StoryTest" time="0.001"/>
-  <testcase name="testRemoveNonExistentNode()" classname="gamebook.StoryTest" time="0.001"/>
+  <testcase name="testToFileFormatWithMultilineText()" classname="gamebook.StoryTest" time="0.0"/>
+  <testcase name="testRemoveNonExistentNode()" classname="gamebook.StoryTest" time="0.0"/>
   <testcase name="testDeepCopyActionIndependence()" classname="gamebook.StoryTest" time="0.0"/>
   <testcase name="testToFileFormatEmptyNode()" classname="gamebook.StoryTest" time="0.001"/>
   <testcase name="testSetters()" classname="gamebook.StoryTest" time="0.0"/>
