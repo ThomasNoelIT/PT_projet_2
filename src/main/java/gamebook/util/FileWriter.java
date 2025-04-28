@@ -8,11 +8,11 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 
-import gamebook.error.CommandExecutionException;
-import gamebook.error.FileFormatException;
 import gamebook.model.Action;
 import gamebook.model.Node;
 import gamebook.model.Story;
+
+import gamebook.error.*;
 
 public class FileWriter {
 
@@ -45,7 +45,7 @@ public class FileWriter {
             // Écriture des métadonnées
             writer.write("\n:: StoryData\n");
             if (story.getStartId() <= 0) {
-                throw FileFormatException.invalidStartId(String.valueOf(story.getStartId()));
+                throw FileFormatException.invalidStartId(story.getStartId() + "");
             }
             writer.write("{ \"start\": " + story.getStartId() + " }\n");
 
@@ -55,7 +55,7 @@ public class FileWriter {
 
                 // Vérifier que l'ID du noeud est valide
                 if (node.getId() <= 0) {
-                    throw FileFormatException.invalidNodeId(":: " + node.getId());
+                    throw FileFormatException.invalidNodeId(node.getId());
                 }
 
                 writer.write("\n:: " + node.getId() + "\n");
@@ -74,7 +74,7 @@ public class FileWriter {
                 if (actions != null) {
                     for (Action action : actions) {
                         if (action.getTargetId() <= 0) {
-                            throw CommandExecutionException.invalididTarget(action.getTargetId());
+                            throw FileFormatException.targetIdInvalid(action.getTargetId());
                         }
                         writer.write("[[" + action.getText() + "->" + action.getTargetId() + "]]\n");
                     }
@@ -82,11 +82,19 @@ public class FileWriter {
             }
 
         } catch (IOException e) {
-            throw CommandExecutionException.fileSaveError(filePath, e);
+            throw FileFormatException.filePathError(filePath, e);
         }
     }
 
-    public static void saveHistoryToFile(History history, String filePath) throws CommandExecutionException {
+    public static void saveHistoryToFile(History history, String filePath) throws InvalidHistoryException, FileFormatException, IOException {
+        if (history == null) {
+            throw InvalidHistoryException.emptyHistory();
+        }
+        if (filePath == null || filePath.isEmpty()) {
+            throw FileFormatException.filePathError(filePath, new IOException("File path is null or empty."));
+        }
+
+
         try (BufferedWriter writer = new BufferedWriter(new java.io.FileWriter(filePath, true))) {
             LocalDateTime now = LocalDateTime.now();
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
@@ -110,8 +118,7 @@ public class FileWriter {
 
             writer.write("\n\n");
         } catch (IOException e) {
-            throw CommandExecutionException.fileSaveError(filePath, e);
+            throw CommandExecutionException.historyOperationFailed("saveHistoryToFile");
         }
     }
-
 }

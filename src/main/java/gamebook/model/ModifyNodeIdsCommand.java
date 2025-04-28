@@ -3,6 +3,8 @@ package gamebook.model;
 import java.util.HashMap;
 import java.util.Map;
 
+import gamebook.error.NodeNotFoundException;
+
 public class ModifyNodeIdsCommand implements Command {
     private final Story story;
     private final int from;
@@ -21,17 +23,23 @@ public class ModifyNodeIdsCommand implements Command {
     @Override
     public void execute() {
         for (int i = from; i <= to; i++) {
-            Node node = story.getNode(i);
-            if (node != null) {
+            try {
+                Node node = story.getNode(i);
+                if (node == null) {
+                    throw NodeNotFoundException.missingDuringModification(i);
+                }
                 oldNodeIds.put(i, node.getId());
                 node.setId(node.getId() + diff);
+            } catch (NodeNotFoundException e) {
+                throw NodeNotFoundException.cannotModifyId(i, e);
             }
         }
     }
 
     @Override
     public void redo() {
-        execute();  // Re-execute the same operation
+        // On ne catche plus l'exception ici non plus : si redo échoue, il faut que l'erreur soit visible
+        execute();
     }
 
     @Override
@@ -39,4 +47,3 @@ public class ModifyNodeIdsCommand implements Command {
         return "Modify node IDs from " + from + " to " + to + " by " + diff;
     }
 }
-

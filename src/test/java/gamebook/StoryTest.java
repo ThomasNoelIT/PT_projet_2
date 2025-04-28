@@ -3,6 +3,7 @@ package gamebook;
 
 import java.util.List;
 import java.util.Map;
+import gamebook.error.FileFormatException;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -74,7 +75,7 @@ public class StoryTest {
     }
 
     @Test
-    public void testDeepCopyIndependence() {
+    public void testDeepCopyIndependence() throws FileFormatException {
         Story original = new Story("Clone Me", 1);
         original.setFilePath("original/path.txt");
 
@@ -102,7 +103,7 @@ public class StoryTest {
     }
 
     @Test
-    public void testToFileFormatOutput() {
+    public void testToFileFormatOutput() throws FileFormatException{
         Story story = new Story("TestStory", 1);
         Node n1 = new Node(1, "You wake up.");
         n1.setChoices(List.of(new Action("Open door", 2), new Action("Go back to sleep", 3)));
@@ -124,7 +125,7 @@ public class StoryTest {
     }
 
     @Test
-    public void testDeepCopyActionIndependence() {
+    public void testDeepCopyActionIndependence() throws FileFormatException {
         Story story = new Story("Clone with actions", 1);
         Node node = new Node(1, "Start");
         Action action = new Action("Proceed", 2);
@@ -163,7 +164,7 @@ public class StoryTest {
     }
 
     @Test
-    public void testPrintStoryDoesNotThrow() {
+    public void testPrintStoryDoesNotThrow() throws FileFormatException{
         Story story = new Story("PrintTest", 1);
         Node node = new Node(1, "Start node");
         node.setChoices(List.of(new Action("Next", 2)));
@@ -184,7 +185,7 @@ public class StoryTest {
     }
 
     @Test
-    public void testDeepCopyActionIndependence2() {
+    public void testDeepCopyActionIndependence2() throws FileFormatException{
         Story story = new Story("Act", 0);
         Node node = new Node(1, "Start");
         Action a = new Action("Go", 2);

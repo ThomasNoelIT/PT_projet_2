@@ -51,12 +51,11 @@
 # 	@echo "Nettoyage des fichiers compilés..."
 # 	@rm -rf $(BIN_DIR) $(TEST_BIN_DIR)
 
-
 # Variables
 GRADLE = ./gradlew
 
 # Tâches principales
-.PHONY: all build run clean test jar montefiore run-jar rebuild-jar
+.PHONY: all build run clean test jar montefiore run-jar rebuild-jar test-all test-deprecated help
 
 all: build
 
@@ -90,3 +89,23 @@ test-report:
 test-all:
 	$(GRADLE) test
 	open build/reports/tests/test/index.html
+
+# Pour afficher les avertissements de dépréciation
+test-deprecated:
+	$(GRADLE) build --warning-mode all
+
+# Affiche les commandes disponibles et leur utilisation
+help:
+	@echo "Available commands:"
+	@echo "  all            - Builds the project (default target)"
+	@echo "  build          - Runs the build task"
+	@echo "  run            - Runs the project"
+	@echo "  clean          - Cleans the project"
+	@echo "  test           - Runs the tests"
+	@echo "  jar            - Creates the jar file"
+	@echo "  run-jar        - Runs the jar file after 'montefiore'"
+	@echo "  rebuild-jar    - Forces regeneration of the jar"
+	@echo "  test-report    - Opens the HTML test report"
+	@echo "  test-all       - Runs all tests and opens the HTML report"
+	@echo "  test-deprecated - Runs the build and shows deprecation warnings"
+	@echo "  help           - Displays this help message"

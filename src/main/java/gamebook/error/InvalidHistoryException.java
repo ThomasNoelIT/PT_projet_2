@@ -1,9 +1,16 @@
 package gamebook.error;
 
+/**
+ * Exception thrown when there are issues related to the story navigation history.
+ */
 public class InvalidHistoryException extends RuntimeException {
 
     public InvalidHistoryException(String message) {
         super("Invalid history: " + message);
+    }
+
+    public InvalidHistoryException(String message, Throwable cause) {
+        super("Invalid history: " + message, cause);
     }
 
     // Thrown when the history is empty but an operation requires at least one visited node
@@ -25,7 +32,7 @@ public class InvalidHistoryException extends RuntimeException {
     public static InvalidHistoryException unexpectedCurrentNode(int expectedId, int actualId) {
         return new InvalidHistoryException("Expected current node ID " + expectedId + " but got " + actualId + ".");
     }
-    
+
     public static InvalidHistoryException nullNodeRecorded() {
         return new InvalidHistoryException("Tried to record a null node in history.");
     }
@@ -50,8 +57,41 @@ public class InvalidHistoryException extends RuntimeException {
         return new InvalidHistoryException("Choices list contains null.");
     }
 
+    public static InvalidHistoryException actionInChoicesListNull() {
+        return new InvalidHistoryException("Action in choices list cannot be null.");
+    }
+
+    public static InvalidHistoryException listVisitedNodesNull() {
+        return new InvalidHistoryException("Visited nodes list cannot be null.");
+    }
+
     public static InvalidHistoryException inconsistentHistory() {
         return new InvalidHistoryException("Inconsistent history: number of visited nodes does not match number of choices.");
     }
 
+    public static InvalidHistoryException nullMemento() {
+        return new InvalidHistoryException("Memento cannot be null.");
+    }
+
+    public static InvalidHistoryException failedToSaveMemento() {
+        return new InvalidHistoryException("Failed to save memento.");
+    }
+
+    public static InvalidHistoryException failedToRestoreMemento() {
+        return new InvalidHistoryException("Failed to restore memento.");
+    }
+
+    public static InvalidHistoryException failedToPopMemento() {
+        return new InvalidHistoryException("Failed to pop memento.");
+    }
+
+    public static InvalidHistoryException mementoException(String message) {
+        return new InvalidHistoryException("Memento exception: " + message);
+    }
+
+    public static InvalidHistoryException failedToClearMemento() {
+        return new InvalidHistoryException("Failed to clear memento.");
+    }
+
+    
 }

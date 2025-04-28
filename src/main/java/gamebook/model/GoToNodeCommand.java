@@ -1,5 +1,7 @@
 package gamebook.model;
 
+import gamebook.error.NodeNotFoundException;
+
 public class GoToNodeCommand implements Command {
     private final GameBookEditor editor;
     private final Node newNode;
@@ -11,7 +13,11 @@ public class GoToNodeCommand implements Command {
 
     @Override
     public void execute() {
-        editor.goToNode(newNode.getId());
+        try {
+            editor.goToNode(newNode.getId());
+        } catch (Exception e) {
+            throw NodeNotFoundException.byId(newNode.getId());
+        }
     }
 
     @Override
@@ -21,7 +27,10 @@ public class GoToNodeCommand implements Command {
 
     @Override
     public String getDescription() {
-        return "Go to node " + newNode.getId();
+        try {
+            return "Go to node " + newNode.getId();
+        } catch (Exception e) {
+            throw NodeNotFoundException.byId(newNode.getId());
+        }
     }
 }
-

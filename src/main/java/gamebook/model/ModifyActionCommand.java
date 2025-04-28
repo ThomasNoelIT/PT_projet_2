@@ -1,5 +1,7 @@
 package gamebook.model;
 
+import gamebook.error.InvalidActionException;
+
 public class ModifyActionCommand implements Command {
     private final Node node;
     private final Action action;
@@ -10,26 +12,41 @@ public class ModifyActionCommand implements Command {
         this.node = node;
         this.actionIndex = actionIndex;
         this.action = action;
-        this.oldAction = actionIndex >= 0 && actionIndex < node.getChoices().size() ? node.getChoices().get(actionIndex) : null;
+
+        if (actionIndex < 0 || actionIndex >= node.getChoices().size()) {
+            throw InvalidActionException.invalidActionIndex(actionIndex, node.getId());
+        }
+        this.oldAction = node.getChoices().get(actionIndex);
     }
 
     @Override
     public void execute() {
         if (oldAction == null) {
-            node.addAction(action);  // Add new action
+            try {
+                node.addAction(action);  // Add new action
+            } catch (Exception e) {
+                throw InvalidActionException.failedToAddAction(node.getId(), e);
+            }
         } else {
-            node.updateAction(actionIndex, action);  // Update existing action
+            try {
+                node.updateAction(actionIndex, action);  // Update existing action
+            } catch (Exception e) {
+                throw InvalidActionException.failedToUpdateAction(node.getId(), actionIndex, e);
+            }
         }
     }
 
     @Override
     public void redo() {
-        execute();  // Re-execute the same operation
+        execute();  // Safe since execute() already throws if needed
     }
 
     @Override
     public String getDescription() {
-        return (oldAction == null ? "Add" : "Update") + " action to node " + node.getId() + ": " + action.getText();
+        try {
+            return (oldAction == null ? "Add" : "Update") + " action to node " + node.getId() + ": " + action.getText();
+        } catch (Exception e) {
+            throw InvalidActionException.failedToGenerateDescription(node.getId(), e);
+        }
     }
 }
-

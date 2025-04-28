@@ -3,17 +3,14 @@ package gamebook.error;
 /**
  * Exception thrown when the story file format is invalid or cannot be parsed correctly.
  */
-public class FileFormatException extends RuntimeException {
+public class FileFormatException extends Exception {
 
     public FileFormatException(String message) {
-        super("File format error: " + message);
+        super("FileFormatException: " + message);
     }
 
-    /**
-     * Indicates whether the exception can be recovered from (e.g., skipping the node, prompting the user).
-     */
-    public boolean isRecoverable() {
-        return true;
+    public FileFormatException(String message, Throwable cause) {
+        super("FileFormatException: " + message, cause);
     }
 
     // ==== Story Title ====
@@ -27,6 +24,10 @@ public class FileFormatException extends RuntimeException {
     }
 
     // ==== Story Data ====
+
+    public static FileFormatException emptyStory() {
+        return new FileFormatException("Story data is empty.");
+    }
 
     public static FileFormatException missingStoryData() {
         return new FileFormatException("Missing or malformed line after ::StoryData block.");
@@ -42,8 +43,8 @@ public class FileFormatException extends RuntimeException {
 
     // ==== Node Blocks ====
 
-    public static FileFormatException invalidNodeId(String header) {
-        return new FileFormatException("Invalid node identifier: \"" + header + "\". Expected an integer.");
+    public static FileFormatException invalidNodeId(int id) {
+        return new FileFormatException("Invalid node identifier: \"" + id + "\". Expected an integer.");
     }
 
     public static FileFormatException duplicateNodeId(int id) {
@@ -70,6 +71,10 @@ public class FileFormatException extends RuntimeException {
 
     public static FileFormatException duplicateAction(String actionText, int nodeId) {
         return new FileFormatException("Duplicate action \"" + actionText + "\" found in node " + nodeId + ".");
+    }
+
+    public static FileFormatException targetIdInvalid(int targetId) {
+        return new FileFormatException("Invalid target ID: " + targetId + ". Target ID must be a positive integer.");
     }
 
     // ==== File Structure ====
@@ -104,9 +109,15 @@ public class FileFormatException extends RuntimeException {
         return new FileFormatException("I/O error while reading the file: " + details);
     }
 
-    public static class invalidStartId extends Exception {
+    public static FileFormatException filePathError(String filePath, Throwable e) {
+        return new FileFormatException("Error with file path: " + filePath + ". " + e.getMessage());
+    }
 
-        public invalidStartId(int startId) {
-        }
+    public static FileFormatException filePathError(String filePath) {
+        return new FileFormatException("Error with file path: " + filePath);
+    }
+
+    public static FileFormatException standardThrowabelException(Throwable e) {
+        return new FileFormatException("[FileFormatException] standardThrowabelException: " + e.getMessage());
     }
 }

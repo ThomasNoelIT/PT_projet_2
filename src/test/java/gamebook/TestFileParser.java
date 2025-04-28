@@ -39,7 +39,7 @@ public class TestFileParser {
     }
 
     @Test
-    public void testParseValidFile() throws IOException {
+    public void testParseValidFile() throws IOException , FileFormatException{
         String content = """
             :: StoryTitle
             My Great Story
@@ -75,7 +75,7 @@ public class TestFileParser {
     }
 
     @Test
-    public void testMissingTitle() throws IOException {
+    public void testMissingTitle() throws IOException , FileFormatException{
         String content = """
             :: 1
             Hello.
@@ -85,7 +85,7 @@ public class TestFileParser {
     }
 
     @Test
-    public void testMalformedActionLine() throws IOException {
+    public void testMalformedActionLine() throws IOException , FileFormatException{
         String content = """
             :: 1
             Some text with [[bad action format]
@@ -100,7 +100,7 @@ public class TestFileParser {
     }
 
     @Test
-    public void testInvalidNodeId() throws IOException {
+    public void testInvalidNodeId() {
         String content = """
             :: notAnId
             This line should be ignored.
@@ -115,7 +115,7 @@ public class TestFileParser {
     }
 
     @Test
-    public void testMultilineNodeText() throws IOException {
+    public void testMultilineNodeText() throws IOException , FileFormatException{
         String content = """
             :: 1
             Line one.
@@ -130,7 +130,7 @@ public class TestFileParser {
     }
 
     @Test
-    public void testInvalidStartIdInStoryData() throws IOException {
+    public void testInvalidStartIdInStoryData() {
         String content = """
             :: StoryData
             { "start": "not_a_number" }
@@ -143,10 +143,9 @@ public class TestFileParser {
         });
         assertNotNull(exception);
     }
-    
 
     @Test
-    public void testEmptyNodeText() throws IOException {
+    public void testEmptyNodeText() throws IOException , FileFormatException{
         String content = """
             :: 1
             [[Go somewhere->2]]
@@ -158,7 +157,7 @@ public class TestFileParser {
     }
 
     @Test
-    public void testMultipleActionsSameLine() throws IOException {
+    public void testMultipleActionsSameLine() throws IOException , FileFormatException{
         String content = """
             :: 1
             Choose wisely: [[Yes->2]] or [[No->3]]
@@ -169,7 +168,7 @@ public class TestFileParser {
     }
 
     @Test
-    public void testActionToUndefinedNode() throws IOException {
+    public void testActionToUndefinedNode() throws IOException , FileFormatException{
         String content = """
             :: 1
             [[Go->99]]
@@ -181,7 +180,7 @@ public class TestFileParser {
     }
 
     @Test
-    public void testDuplicateNodeId() throws IOException {
+    public void testDuplicateNodeId() {
         String content = """
             :: 1
             First version.
@@ -194,20 +193,18 @@ public class TestFileParser {
         });
         assertNotNull(exception);
     }
-    
 
     @Test
-    public void testEmptyFile() throws IOException {
+    public void testEmptyFile() {
         String content = "";
         FileFormatException exception = assertThrows(FileFormatException.class, () -> {
             FileParser.parseFile(createTempFile(content).getAbsolutePath());
         });
         assertNotNull(exception);
     }
-    
 
     @Test
-    public void testMultipleStoryTitleBlocks() throws IOException {
+    public void testMultipleStoryTitleBlocks() throws IOException , FileFormatException{
         String content = """
             :: StoryTitle
             Title One
@@ -221,7 +218,7 @@ public class TestFileParser {
     }
 
     @Test
-    public void testNodeWithOnlyActionsOnSeparateLines() throws IOException {
+    public void testNodeWithOnlyActionsOnSeparateLines() throws IOException, FileFormatException {
         String content = """
             :: 1
             [[Go->2]]
@@ -234,7 +231,7 @@ public class TestFileParser {
     }
 
     @Test
-    public void testActionWithNonNumericTargetId() throws IOException {
+    public void testActionWithNonNumericTargetId() throws IOException , FileFormatException{
         String content = """
             :: 1
             [[Go->abc]]
@@ -247,7 +244,7 @@ public class TestFileParser {
     }
 
     @Test
-    public void testActionWithSpacesAroundArrow() throws IOException {
+    public void testActionWithSpacesAroundArrow() throws IOException, FileFormatException {
         String content = """
             :: 1
             [[Explore -> 2]]

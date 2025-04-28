@@ -31,7 +31,7 @@ public class FileWriterTest {
     }
 
     @Test
-    public void testSaveStoryToFile_basicStory() throws IOException {
+    public void testSaveStoryToFile_basicStory() throws IOException, FileFormatException {
         // Création du noeud
         Node node1 = new Node(1, "You wake up in a dark room.");
         node1.setChoices(List.of(new Action("Look around", 2)));
@@ -67,7 +67,7 @@ public class FileWriterTest {
     }
 
     @Test
-    public void testSaveStory_multilineText() throws IOException {
+    public void testSaveStory_multilineText() throws IOException, FileFormatException {
         Node node = new Node(1, "Line 1\nLine 2\nLine 3");
         node.setChoices(Collections.emptyList());
 
@@ -84,7 +84,7 @@ public class FileWriterTest {
     }
 
     @Test
-    public void testSaveStory_nullOrEmptyActions() throws IOException {
+    public void testSaveStory_nullOrEmptyActions() throws IOException , FileFormatException{
         Node node = new Node(1, "Alone in the dark.");
         node.setChoices(null); // pas de choix
 
@@ -100,7 +100,7 @@ public class FileWriterTest {
     }
 
     @Test
-    public void testSaveHistoryToFile_basicHistory() throws IOException {
+    public void testSaveHistoryToFile_basicHistory() throws IOException , FileFormatException{
         Node node1 = new Node(1, "Début de l'aventure.");
         Node node2 = new Node(2, "Fin tragique.");
         Action choice = new Action("Avancer", 2);
@@ -143,7 +143,7 @@ public class FileWriterTest {
 
 
     @Test
-    public void testSaveStory_unicodeSupport() throws IOException {
+    public void testSaveStory_unicodeSupport() throws IOException , FileFormatException{
         Node node = new Node(1, "Il fait ☀️ aujourd’hui !");
         node.setChoices(List.of(new Action("Sortir", 2)));
     

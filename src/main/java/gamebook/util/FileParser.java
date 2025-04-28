@@ -10,15 +10,15 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import gamebook.error.CommandExecutionException;
 import gamebook.error.FileFormatException;
+import gamebook.error.StoryValidationException;
 import gamebook.model.Action;
 import gamebook.model.Node;
 import gamebook.model.Story;
 
 public class FileParser {
 
-    public static Story parseFile(String filePath) throws IOException {
+    public static Story parseFile(String filePath) throws IOException, FileFormatException {
         Map<Integer, Node> nodes = new HashMap<>();
         String title = "Untitled Story";
         int startId = 1;
@@ -73,10 +73,10 @@ public class FileParser {
                         try {
                             currentNodeId = Integer.parseInt(header);
                             if (nodes.containsKey(currentNodeId)) {
-                                throw FileFormatException.duplicateNodeId(currentNodeId);
+                                throw StoryValidationException.duplicateNodeId(currentNodeId);
                             }
                         } catch (NumberFormatException e) {
-                            throw FileFormatException.invalidNodeId(header);
+                            throw FileFormatException.invalidNodeId(currentNodeId);
                         }
                     }
 
@@ -90,7 +90,7 @@ public class FileParser {
                             try {
                                 int targetId = Integer.parseInt(targetIdStr);
                                 if (targetId <= 0) {
-                                    throw CommandExecutionException.invalidNodeId(targetId);
+                                    throw FileFormatException.invalidActionTarget(line);
                                 }
                                 Action newAction = new Action(actionText, targetId);
                                 if (currentActions.contains(newAction)) {
@@ -99,8 +99,6 @@ public class FileParser {
                                 currentActions.add(newAction);
                             } catch (NumberFormatException e) {
                                 throw FileFormatException.invalidActionTarget(line);
-                            } catch (CommandExecutionException e) {
-                                throw new CommandExecutionException("Action refers to invalid target node with ID " + targetIdStr);
                             }
                         }
                     } else {
@@ -117,19 +115,20 @@ public class FileParser {
             }
 
             if (nodes.isEmpty()) {
-                throw FileFormatException.emptyFile();
+                throw StoryValidationException.emptyStory();
             }
 
             Story story = new Story(title, startId);
             story.setNodes(nodes);
             story.setFilePath(filePath);
             return story;
+
+        }catch (FileFormatException | StoryValidationException e) {
+            throw e; 
+        } catch (RuntimeException e) {
+            throw FileFormatException.standardThrowabelException(e);        
         } catch (IOException e) {
-            throw FileFormatException.ioError(e.getMessage());
-        } catch (FileFormatException e) {
-            throw e;
-        } catch (Exception e) {
-            throw FileFormatException.unexpectedLineFormat(e.getMessage());
+            throw new IOException("Error reading file: " + filePath, e);
         }
     }
 }

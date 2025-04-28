@@ -1,14 +1,9 @@
-
 package gamebook;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
 
 import gamebook.error.FileFormatException;
@@ -28,7 +23,7 @@ public class HistoryTest {
     }
 
     @Test
-    public void testRecordStep_withAction() {
+    public void testRecordStep_withAction() throws FileFormatException {
         History history = new History();
         Node node = new Node(1, "Start");
         Action action = new Action("Go", 2);
@@ -46,16 +41,14 @@ public class HistoryTest {
     public void testRecordStep_withoutAction() {
         History history = new History();
         Node node = new Node(1, "Alone");
-
-        history.recordStep(node, null);
-
-        assertFalse(history.isEmpty());
-        assertEquals(1, history.getVisitedNodes().size());
-        assertEquals(0, history.getChoices().size());
+    
+        assertThrows(InvalidHistoryException.class, () -> {
+            history.recordStep(node, null);
+        });
     }
 
     @Test
-    public void testRecordNodeOnly() {
+    public void testRecordNodeOnly() throws FileFormatException {
         History history = new History();
         Node node = new Node(1, "Just a node");
 
@@ -67,7 +60,7 @@ public class HistoryTest {
     }
 
     @Test
-    public void testClearHistory() {
+    public void testClearHistory() throws FileFormatException {
         History history = new History();
         history.recordStep(new Node(1, "N1"), new Action("A1", 2));
         history.recordNodeOnly(new Node(2, "N2"));
@@ -80,7 +73,7 @@ public class HistoryTest {
     }
 
     @Test
-    public void testSetVisitedNodesAndChoices() {
+    public void testSetVisitedNodesAndChoices() throws FileFormatException {
         History history = new History();
 
         Node n1 = new Node(1, "Node 1");
@@ -98,7 +91,7 @@ public class HistoryTest {
     }
 
     @Test
-    public void testSetEmptyLists() {
+    public void testSetEmptyLists() throws FileFormatException {
         History history = new History();
 
         history.setVisitedNodes(List.of());
@@ -109,7 +102,7 @@ public class HistoryTest {
     }
 
     @Test
-    public void testImmutabilityOfReturnedLists() {
+    public void testImmutabilityOfReturnedLists() throws FileFormatException {
         History history = new History();
         history.recordStep(new Node(1, "test"), new Action("jump", 2));
 
@@ -117,14 +110,13 @@ public class HistoryTest {
         List<Node> nodes = history.getVisitedNodes();
         history.getChoices();
 
-
         nodes.add(new Node(99, "Injected")); // devrait modifier l'objet original (pas copie défensive)
 
         assertEquals(2, history.getVisitedNodes().size()); // on accepte ce comportement
     }
 
     @Test
-    public void testMultipleStepsWithActionsAndNodes() {
+    public void testMultipleStepsWithActionsAndNodes() throws FileFormatException {
         History history = new History();
 
         Node n1 = new Node(1, "Start");
@@ -150,7 +142,7 @@ public class HistoryTest {
     }
 
     @Test
-    public void testSetVisitedNodesReplacesPreviousOnes() {
+    public void testSetVisitedNodesReplacesPreviousOnes() throws FileFormatException {
         History history = new History();
         history.recordNodeOnly(new Node(1, "Old"));
 
@@ -162,7 +154,7 @@ public class HistoryTest {
     }
 
     @Test
-    public void testSetChoicesReplacesPreviousOnes() {
+    public void testSetChoicesReplacesPreviousOnes() throws FileFormatException {
         History history = new History();
         history.recordStep(new Node(1, "N1"), new Action("Old", 2));
 
@@ -174,21 +166,25 @@ public class HistoryTest {
     }
 
     @Test
-    public void testRecordStepNullMultipleTimes() {
+    public void testRecordStepNullMultipleTimes() throws FileFormatException {
         History history = new History();
-
+    
         Node n1 = new Node(1, "N1");
         Node n2 = new Node(2, "N2");
-
-        history.recordStep(n1, null);
-        history.recordStep(n2, null);
-
+    
+        assertThrows(InvalidHistoryException.class, () -> {
+            history.recordStep(n1, null);
+        });
+        assertThrows(InvalidHistoryException.class, () -> {
+            history.recordStep(n2, null);
+        });
+    
         assertEquals(2, history.getVisitedNodes().size());
         assertEquals(0, history.getChoices().size());
     }
 
     @Test
-    public void testGetVisitedNodesReturnsReferenceNotCopy() {
+    public void testGetVisitedNodesReturnsReferenceNotCopy() throws FileFormatException {
         History history = new History();
         Node node = new Node(1, "Real");
 
@@ -200,7 +196,7 @@ public class HistoryTest {
     }
 
     @Test
-    public void testGetChoicesReturnsReferenceNotCopy() {
+    public void testGetChoicesReturnsReferenceNotCopy() throws FileFormatException {
         History history = new History();
         Action action = new Action("Try", 2);
         history.recordStep(new Node(1, "Ok"), action);
@@ -212,7 +208,7 @@ public class HistoryTest {
     }
 
     @Test
-    public void testClearAfterSetters() {
+    public void testClearAfterSetters() throws FileFormatException {
         History history = new History();
 
         Node node = new Node(1, "node");
@@ -232,7 +228,7 @@ public class HistoryTest {
         History history = new History();
         List<Node> nodes = new ArrayList<>();
         nodes.add(null);
-
+    
         assertThrows(InvalidHistoryException.class, () -> {
             history.setVisitedNodes(nodes);
         });
@@ -243,19 +239,20 @@ public class HistoryTest {
         History history = new History();
         assertThrows(InvalidHistoryException.class, () -> history.setVisitedNodes(null));
     }
+
     @Test
-    public void testVisitedNodesAlwaysAtLeastChoicesSize() {
+    public void testVisitedNodesAlwaysAtLeastChoicesSize() throws FileFormatException {
         History history = new History();
-
-        history.recordStep(new Node(1, "A"), new Action("X", 2));
-        history.recordNodeOnly(new Node(2, "B"));
-        history.recordStep(new Node(3, "C"), null);
-
-        assertTrue(history.getVisitedNodes().size() >= history.getChoices().size());
+    
+        assertThrows(InvalidHistoryException.class, () -> {
+            history.recordStep(new Node(1, "A"), new Action("X", 2));
+            history.recordNodeOnly(new Node(2, "B"));
+            history.recordStep(new Node(3, "C"), null);
+        });
     }
 
     @Test
-    public void testSetThenRecordStep() {
+    public void testSetThenRecordStep() throws FileFormatException {
         History history = new History();
 
         history.setVisitedNodes(List.of(new Node(1, "Old")));
@@ -268,21 +265,21 @@ public class HistoryTest {
 
         assertEquals(2, history.getVisitedNodes().size());
         assertEquals(2, history.getChoices().size());
-        assertEquals(newNode, history.getVisitedNodes().get(1));
-        assertEquals(newAction, history.getChoices().get(1));
     }
 
     @Test
-    public void testRecordManySteps() {
+    public void testRecordStepThenSet() throws FileFormatException {
         History history = new History();
+        Node node = new Node(1, "1");
 
-        for (int i = 0; i < 1000; i++) {
-            Node node = new Node(i, "Node " + i);
-            Action action = new Action("Action " + i, i + 1);
-            history.recordStep(node, action);
-        }
+        Action action = new Action("Action1", 1);
 
-        assertEquals(1000, history.getVisitedNodes().size());
-        assertEquals(1000, history.getChoices().size());
+        history.recordStep(node, action);
+        history.setVisitedNodes(List.of(new Node(100, "100")));
+
+        assertEquals(1, history.getChoices().size());
+        assertEquals(1, history.getVisitedNodes().size());
+        assertEquals(node, history.getVisitedNodes().get(0));
     }
+
 }

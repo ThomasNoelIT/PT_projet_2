@@ -1,12 +1,12 @@
-// File: gamebook/util/History.java
 package gamebook.util;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import gamebook.error.InvalidHistoryException;
 import gamebook.model.Action;
 import gamebook.model.Node;
+
+import gamebook.error.*;
 
 public class History {
 
@@ -18,20 +18,22 @@ public class History {
         this.choices = new ArrayList<>();
     }
 
-    public void recordStep(Node node, Action action) {
+    public void recordStep(Node node, Action action) throws NodeNotFoundException {
         if (node == null) {
-            throw InvalidHistoryException.nullNodeRecorded();
+            throw NodeNotFoundException.nullReference();
         }
         visitedNodes.add(node);
 
         if (action != null) {
             choices.add(action);
+        } else {
+            throw InvalidHistoryException.nullNodeWithoutAction();
         }
     }
 
     public void recordNodeOnly(Node node) {
         if (node == null) {
-            throw InvalidHistoryException.nullNodeWithoutAction();
+            throw InvalidHistoryException.nullNodeRecorded();
         }
         visitedNodes.add(node);
     }
@@ -55,12 +57,12 @@ public class History {
 
     public void setVisitedNodes(List<Node> visitedNodes) {
         if (visitedNodes == null) {
-            throw InvalidHistoryException.nullVisitedNodesList();
+            throw InvalidHistoryException.listVisitedNodesNull();
         }
     
         for (Node node : visitedNodes) {
             if (node == null) {
-                throw InvalidHistoryException.nullNodeInVisitedList();
+                throw InvalidHistoryException.nullVisitedNodesList();
             }
         }
     
@@ -70,12 +72,12 @@ public class History {
 
     public void setChoices(List<Action> choices) {
         if (choices == null) {
-            throw new NullPointerException("Choices list cannot be null.");
+            throw InvalidHistoryException.nullActionInChoicesList();
         }
     
         for (Action action : choices) {
             if (action == null) {
-                throw InvalidHistoryException.nullActionInChoicesList();            
+                throw InvalidHistoryException.actionInChoicesListNull();
             }
         }
     
@@ -83,13 +85,9 @@ public class History {
         this.choices.addAll(choices);
     }
 
-
     public void checkConsistency() {
         if (visitedNodes.size() != choices.size()) {
             throw InvalidHistoryException.inconsistentHistory();
         }
     }
 }
-
-
-    

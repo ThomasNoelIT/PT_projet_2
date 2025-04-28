@@ -3,6 +3,7 @@ import java.util.Scanner;
 
 import gamebook.controller.GameBookController;
 import gamebook.dto.NodeDTO;
+import gamebook.error.ControlleurError;
 
 
 public class GameBookCLI {
@@ -19,26 +20,31 @@ public class GameBookCLI {
             showMenu();
             String choice = scanner.nextLine().trim();
             // System.out.println("\n");
-            switch (choice) {
-                case "1" -> loadFile();
-                case "2" -> viewCurrentNode();
-                case "3" -> editCurrentNodeText();
-                case "4" -> setAction();
-                case "5" -> goToNode();
-                case "6" -> saveStory();
-                case "7" -> controller.undo();
-                case "8" -> controller.redo();
-                case "9" -> controller.showHistory();
-                case "0" -> {
-                    System.out.println("Goodbye!");
-                    return;
+            try {
+                switch (choice) {
+                    case "1" -> loadFile();
+                    case "2" -> viewCurrentNode();
+                    case "3" -> editCurrentNodeText();
+                    case "4" -> setAction();
+                    case "5" -> goToNode();
+                    case "6" -> saveStory();
+                    case "7" -> controller.undo();
+                    case "8" -> controller.redo();
+                    case "9" -> controller.showHistory();
+                    case "0" -> {
+                        System.out.println("Goodbye!");
+                        return;
+                    }
+                    default -> System.out.println("Invalid option.");
                 }
-                default -> System.out.println("Invalid option.");
+            } catch (Exception e) {
+                throw ControlleurError.invalidMenuOption(choice);
             }
         }
     }
 
     private void showMenu() {
+
         System.out.println("\n--- Menu ---");
         System.out.println("1. Load story file");
         System.out.println("2. View current node");
@@ -54,74 +60,104 @@ public class GameBookCLI {
     }
 
     private void loadFile() {
-        System.out.print("Enter file path: ");
-        String path = scanner.nextLine().trim();
-        if (path.isEmpty()) {
-            System.out.println("File path cannot be empty.");
-            System.out.println("Defaulting to example.mini.twee");
-            path = "example.mini.twee";
+        try {
+            System.out.print("Enter file path: ");
+            String path = scanner.nextLine().trim();
+            if (path.isEmpty()) {
+                System.out.println("File path cannot be empty.");
+                System.out.println("Defaulting to example.mini.twee");
+                path = "example.mini.twee";
+            }
+            controller.loadFile(path);
+        } catch (Exception e) {
+            throw ControlleurError.errorLoadingFile(e);
         }
-        controller.loadFile(path);
     }
 
     private void viewCurrentNode() {
-        NodeDTO node = controller.getCurrentNode();
-        if (node != null) {
-            System.out.println("\n--- Node " + node.getId() + " ---");
-            System.out.println(node.getText());
-            int i = 1;
-            for (String action : node.getChoices()) {
-                System.out.println(i++ + ". " + action);
+        try {
+            NodeDTO node = controller.getCurrentNode();
+            if (node != null) {
+                System.out.println("\n--- Node " + node.getId() + " ---");
+                System.out.println(node.getText());
+                int i = 1;
+                for (String action : node.getChoices()) {
+                    System.out.println(i++ + ". " + action);
+                }
+            } else {
+                System.out.println("No node loaded.");
             }
-        } else {
-            System.out.println("No node loaded.");
+        } catch (Exception e) {
+            throw ControlleurError.errorGettingCurrentNode(e);
         }
     }
-    
+
     private void editCurrentNodeText() {
-        NodeDTO node = controller.getCurrentNode();
-        if (node == null) {
-            System.out.println("No node loaded.");
-            return;
+        try {
+            NodeDTO node = controller.getCurrentNode();
+            if (node == null) {
+                System.out.println("No node loaded.");
+                return;
+            }
+
+            System.out.println("Current text:\n" + node.getText());
+            System.out.println("Enter new text:");
+            String newText = scanner.nextLine();
+            controller.setCurrentNodeText(newText);
+            System.out.println("Text updated.");
+        } catch (Exception e) {
+            throw ControlleurError.errorSettingNodeText(e);
         }
-    
-        System.out.println("Current text:\n" + node.getText());
-        System.out.println("Enter new text:");
-        String newText = scanner.nextLine();
-        controller.setCurrentNodeText(newText);
-        System.out.println("Text updated.");
     }
 
     private void setAction() {
-        System.out.print("Action index: ");
-        int index = Integer.parseInt(scanner.nextLine());
+        try {
+            System.out.print("Action index: ");
+            int index = Integer.parseInt(scanner.nextLine());
 
-        System.out.print("Target node ID: ");
-        int targetId = Integer.parseInt(scanner.nextLine());
+            System.out.print("Target node ID: ");
+            int targetId = Integer.parseInt(scanner.nextLine());
 
-        System.out.print("Label: ");
-        String label = scanner.nextLine();
+            System.out.print("Label: ");
+            String label = scanner.nextLine();
 
-        controller.setAction(index, targetId, label);
-        System.out.println("Action updated.");
+            controller.setAction(index, targetId, label);
+            System.out.println("Action updated.");
+        } catch (NumberFormatException e) {
+            System.err.println("Invalid number format: " + e.getMessage());
+            System.out.println("Please enter a valid integer.");
+        } catch (Exception e) {
+            throw ControlleurError.errorSettingAction(e);
+        }
     }
 
     private void goToNode() {
-        System.out.print("Enter node ID: ");
-        int id = Integer.parseInt(scanner.nextLine());
-        controller.goToNode(id);
-        System.out.println("Moved to node " + id);
+        try {
+            System.out.print("Enter node ID: ");
+            int id = Integer.parseInt(scanner.nextLine());
+            controller.goToNode(id);
+            System.out.println("Moved to node " + id);
+        } catch (NumberFormatException e) {
+            System.err.println("Invalid node ID format: " + e.getMessage());
+            System.out.println("Please enter a valid integer.");
+        } catch (Exception e) {
+            throw ControlleurError.errorNavigatingToNode(e);
+        }
     }
 
     private void saveStory() {
-        System.out.print("File name to save to: ");
-        String path = scanner.nextLine().trim();
-        if (path.isEmpty()) {
-            System.out.println("File path cannot be empty.");
-            System.out.println("Defaulting to example.mini.twee");
-            path = "example.mini.twee";
+        try {
+            System.out.print("File name to save to: ");
+            String path = scanner.nextLine().trim();
+            if (path.isEmpty()) {
+                System.out.println("File path cannot be empty.");
+                System.out.println("Defaulting to example.mini.twee");
+                path = "example.mini.twee";
+            }
+            controller.save(path);
+            System.out.println("Story saved.");
+        } catch (Exception e) {
+            throw ControlleurError.errorSavingFile(e);
         }
-        controller.save(path);
-        System.out.println("Story saved.");
     }
 }

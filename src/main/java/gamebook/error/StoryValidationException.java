@@ -1,9 +1,16 @@
 package gamebook.error;
 
+/**
+ * Exception thrown when a story fails validation checks.
+ */
 public class StoryValidationException extends RuntimeException {
 
     public StoryValidationException(String message) {
         super("Story validation error: " + message);
+    }
+
+    public StoryValidationException(String message, Throwable cause) {
+        super("Story validation error: " + message, cause);
     }
 
     // When the story has no nodes at all
@@ -40,4 +47,19 @@ public class StoryValidationException extends RuntimeException {
     public static StoryValidationException duplicateNodeId(int nodeId) {
         return new StoryValidationException("Duplicate node ID detected: " + nodeId + ".");
     }
+
+    public static StoryValidationException createNodeFailed (int nodeId) {
+        return new StoryValidationException("Failed to create node with ID " + nodeId + ".");
+    }
+
+    // When trying to create a memento from a null story
+    public static StoryValidationException nullStoryForMemento() {
+        return new StoryValidationException("Cannot create a memento from a null story.");
+    }
+    
+    // When trying to retrieve a saved story but the snapshot is null
+    public static StoryValidationException nullSnapshotAccess() {
+        return new StoryValidationException("Attempted to retrieve a null story snapshot.");
+    }
+    
 }
