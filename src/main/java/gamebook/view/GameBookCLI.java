@@ -1,6 +1,7 @@
 
 package gamebook.view;
 
+import java.io.IOException;
 import java.util.Scanner;
 
 import gamebook.controller.GameBookController;
@@ -143,13 +144,23 @@ public class GameBookCLI {
     
 
     private void handleSave(String args) {
-        if (args.isBlank()) {
-            controller.save(null);
-        } else {
-            controller.save(args);
+        String filePath = args.isBlank() ? "defaultFile.txt" : args;
+        
+        try {
+            // Si le fichier n'existe pas, crée-le
+            java.io.File file = new java.io.File(filePath);
+            if (!file.exists()) {
+                file.createNewFile();
+                System.out.println("File '" + filePath + "' did not exist, so it has been created.");
+            }
+
+            controller.save(filePath);
+            System.out.println("File saved.");
+        } catch (IOException e) {
+            System.out.println("Error while saving the file: " + e.getMessage());
         }
-        System.out.println("File saved.");
     }
+
 
     private void handleNode(String args) {
         if (args.isBlank()) {
