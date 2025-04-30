@@ -1,7 +1,0 @@
- Story Title: PrintTest
- Start ID: 1
- Node ID: 1
- Text:
- Start node
-  - Choice: Next -> 2
- ----------

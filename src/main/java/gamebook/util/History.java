@@ -6,8 +6,6 @@ import java.util.List;
 import gamebook.model.Action;
 import gamebook.model.Node;
 
-import gamebook.error.*;
-
 public class History {
 
     private final List<Node> visitedNodes;
@@ -18,23 +16,14 @@ public class History {
         this.choices = new ArrayList<>();
     }
 
-    public void recordStep(Node node, Action action) throws NodeNotFoundException {
-        if (node == null) {
-            throw NodeNotFoundException.nullReference();
-        }
+    public void recordStep(Node node, Action action) {
         visitedNodes.add(node);
-
         if (action != null) {
             choices.add(action);
-        } else {
-            throw InvalidHistoryException.nullNodeWithoutAction();
         }
     }
 
     public void recordNodeOnly(Node node) {
-        if (node == null) {
-            throw InvalidHistoryException.nullNodeRecorded();
-        }
         visitedNodes.add(node);
     }
 
@@ -54,40 +43,5 @@ public class History {
     public boolean isEmpty() {
         return visitedNodes.isEmpty();
     }
-
-    public void setVisitedNodes(List<Node> visitedNodes) {
-        if (visitedNodes == null) {
-            throw InvalidHistoryException.listVisitedNodesNull();
-        }
-    
-        for (Node node : visitedNodes) {
-            if (node == null) {
-                throw InvalidHistoryException.nullVisitedNodesList();
-            }
-        }
-    
-        this.visitedNodes.clear();
-        this.visitedNodes.addAll(visitedNodes);
-    }
-
-    public void setChoices(List<Action> choices) {
-        if (choices == null) {
-            throw InvalidHistoryException.nullActionInChoicesList();
-        }
-    
-        for (Action action : choices) {
-            if (action == null) {
-                throw InvalidHistoryException.actionInChoicesListNull();
-            }
-        }
-    
-        this.choices.clear();
-        this.choices.addAll(choices);
-    }
-
-    public void checkConsistency() {
-        if (visitedNodes.size() != choices.size()) {
-            throw InvalidHistoryException.inconsistentHistory();
-        }
-    }
 }
+

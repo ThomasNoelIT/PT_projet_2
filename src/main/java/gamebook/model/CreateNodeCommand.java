@@ -1,10 +1,8 @@
 package gamebook.model;
 
-import gamebook.error.StoryValidationException;
-
 public class CreateNodeCommand implements Command {
-    private final Story story;
-    private final Node node;
+    private Story story;
+    private Node node;
 
     public CreateNodeCommand(Story story, int nodeId) {
         this.story = story;
@@ -13,15 +11,11 @@ public class CreateNodeCommand implements Command {
 
     @Override
     public void execute() {
-        try {
-            story.addNode(node);
-        } catch (IllegalArgumentException | IllegalStateException e) {
-            throw StoryValidationException.createNodeFailed(node.getId());
-        }
+        story.addNode(node);
     }
 
     @Override
-    public void redo(){
+    public void redo() {
         execute();
     }
 
@@ -30,3 +24,4 @@ public class CreateNodeCommand implements Command {
         return "Create node " + node.getId();
     }
 }
+

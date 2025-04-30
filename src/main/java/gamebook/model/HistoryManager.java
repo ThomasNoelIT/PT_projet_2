@@ -1,58 +1,32 @@
 package gamebook.model;
-import java.util.ArrayDeque;
 import java.util.Deque;
-
-import gamebook.error.InvalidHistoryException;
+import java.util.ArrayDeque;
 
 public class HistoryManager {
 
     private final Deque<StoryMemento> mementos = new ArrayDeque<>();
 
     public void save(StoryMemento memento) {
-        try {
-            if (memento != null) {
-                mementos.push(memento);
-            } else {
-                throw InvalidHistoryException.nullMemento();
-            }
-        } catch (InvalidHistoryException e) {
-            throw InvalidHistoryException.failedToSaveMemento();
-        }
+        mementos.push(memento);
     }
 
     public StoryMemento getLastSnapshot() {
-        try {
-            return mementos.pop();
-        } catch (Exception e) {
-            throw InvalidHistoryException.failedToPopMemento();
-        }
+        return mementos.pop();
     }
 
     public boolean hasSnapshot() {
-        try {
-            return !mementos.isEmpty();
-        } catch (Exception e) {
-            throw InvalidHistoryException.nullMemento();
-        }
+        return !mementos.isEmpty();
     }
 
     public Story undo() {
-        try {
-            if (hasSnapshot()) {
-                return mementos.pop().getSavedStory();
-            } else {
-                throw InvalidHistoryException.nullMemento();
-            }
-        } catch (InvalidHistoryException e) {
-            throw InvalidHistoryException.failedToRestoreMemento();
+        if (hasSnapshot()) {
+            return mementos.pop().getSavedStory();
         }
+        return null;
     }
 
     public void clear() {
-        try {
-            mementos.clear();
-        } catch (Exception e) {
-            throw InvalidHistoryException.failedToClearMemento();
-        }
+        mementos.clear();
     }
 }
+

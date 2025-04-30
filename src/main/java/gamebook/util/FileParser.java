@@ -1,24 +1,19 @@
 package gamebook.util;
 
-import java.io.BufferedReader;
-import java.io.FileReader;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
-import gamebook.error.FileFormatException;
-import gamebook.error.StoryValidationException;
 import gamebook.model.Action;
 import gamebook.model.Node;
 import gamebook.model.Story;
 
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
+import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 public class FileParser {
 
-    public static Story parseFile(String filePath) throws IOException, FileFormatException {
+    public static Story parseFile(String filePath) throws IOException {
         Map<Integer, Node> nodes = new HashMap<>();
         String title = "Untitled Story";
         int startId = 1;
@@ -29,11 +24,12 @@ public class FileParser {
             StringBuilder currentText = new StringBuilder();
             List<Action> currentActions = new ArrayList<>();
 
-            Pattern actionPattern = Pattern.compile("\\[\\[(.*?)\\s*->\\s*(\\d+)\\]\\]");
+            Pattern actionPattern = Pattern.compile("\\[\\[(.*?)\\-\\>(\\d+)\\]\\]");
 
             while ((line = reader.readLine()) != null) {
                 line = line.trim();
 
+                // Nouveau bloc
                 if (line.startsWith("::")) {
                     // Sauvegarde du bloc précédent
                     if (currentNodeId != -1) {
@@ -48,58 +44,29 @@ public class FileParser {
                     String header = line.substring(2).trim();
 
                     if (header.equalsIgnoreCase("StoryTitle")) {
-                        String titleLine = reader.readLine();
-                        if (titleLine != null && !titleLine.trim().isEmpty()) {
-                            title = titleLine.trim();
-                        } else if (titleLine == null) {
-                            throw FileFormatException.missingTitle();
-                        } else {
-                            throw FileFormatException.emptyTitle();
-                        }
-
+                        title = reader.readLine().trim();
                     } else if (header.equalsIgnoreCase("StoryData")) {
-                        String jsonLine = reader.readLine();
-                        if (jsonLine != null && jsonLine.contains("\"start\"")) {
-                            try {
-                                startId = Integer.parseInt(jsonLine.replaceAll("[^0-9]", ""));
-                            } catch (NumberFormatException e) {
-                                throw FileFormatException.invalidStartId(jsonLine);
-                            }
-                        } else {
-                            throw FileFormatException.missingStoryData();
+                        String json = reader.readLine().trim();
+                        if (json.contains("\"start\"")) {
+                            startId = Integer.parseInt(json.replaceAll("[^0-9]", ""));
                         }
-
                     } else {
                         try {
                             currentNodeId = Integer.parseInt(header);
-                            if (nodes.containsKey(currentNodeId)) {
-                                throw StoryValidationException.duplicateNodeId(currentNodeId);
-                            }
                         } catch (NumberFormatException e) {
-                            throw FileFormatException.invalidNodeId(currentNodeId);
+                            currentNodeId = -1; // ligne malformée
                         }
                     }
-
                 } else {
+                    // Texte ou action
                     Matcher matcher = actionPattern.matcher(line);
                     if (matcher.find()) {
+                        // Il peut y avoir plusieurs actions sur une ligne
                         matcher.reset();
                         while (matcher.find()) {
                             String actionText = matcher.group(1).trim();
-                            String targetIdStr = matcher.group(2).trim();
-                            try {
-                                int targetId = Integer.parseInt(targetIdStr);
-                                if (targetId <= 0) {
-                                    throw FileFormatException.invalidActionTarget(line);
-                                }
-                                Action newAction = new Action(actionText, targetId);
-                                if (currentActions.contains(newAction)) {
-                                    throw FileFormatException.duplicateAction(actionText, currentNodeId);
-                                }
-                                currentActions.add(newAction);
-                            } catch (NumberFormatException e) {
-                                throw FileFormatException.invalidActionTarget(line);
-                            }
+                            int targetId = Integer.parseInt(matcher.group(2).trim());
+                            currentActions.add(new Action(actionText, targetId));
                         }
                     } else {
                         currentText.append(line).append("\n");
@@ -114,21 +81,11 @@ public class FileParser {
                 nodes.put(currentNodeId, node);
             }
 
-            if (nodes.isEmpty()) {
-                throw StoryValidationException.emptyStory();
-            }
-
+            // Création de l'histoire
             Story story = new Story(title, startId);
             story.setNodes(nodes);
             story.setFilePath(filePath);
             return story;
-
-        }catch (FileFormatException | StoryValidationException e) {
-            throw e; 
-        } catch (RuntimeException e) {
-            throw FileFormatException.standardThrowabelException(e);        
-        } catch (IOException e) {
-            throw new IOException("Error reading file: " + filePath, e);
         }
     }
 }

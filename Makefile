@@ -63,7 +63,7 @@ build:
 	$(GRADLE) build
 
 run:
-	$(GRADLE) run --console=plain
+	$(GRADLE) run --console=plain -q
 
 test:
 	$(GRADLE) test

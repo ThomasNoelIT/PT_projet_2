@@ -1,11 +1,8 @@
 package gamebook.model;
 
-import gamebook.error.NodeNotFoundException;
-
 public class GoToNodeCommand implements Command {
-    private final GameBookEditor editor;
-    private final Node newNode;
-    private Node previousNode;
+    private GameBookEditor editor;
+    private Node newNode;
 
     public GoToNodeCommand(GameBookEditor editor, Node newNode) {
         this.editor = editor;
@@ -14,8 +11,7 @@ public class GoToNodeCommand implements Command {
 
     @Override
     public void execute() {
-        previousNode = editor.getCurrentNode(); // sauvegarde l'état avant changement
-        editor.setCurrentNode(newNode);
+        editor.goToNodeCmd(newNode.getId());
     }
 
     @Override
@@ -26,10 +22,6 @@ public class GoToNodeCommand implements Command {
     @Override
     public String getDescription() {
         return "Go to node " + newNode.getId();
-    }
-
-    public void undo() {
-        editor.setCurrentNode(previousNode);
     }
 }
 

@@ -1,14 +1,8 @@
 package gamebook.model;
-
 import java.io.IOException;
 import java.util.ArrayDeque;
 import java.util.Deque;
 
-import gamebook.error.CommandExecutionException;
-import gamebook.error.FileFormatException;
-import gamebook.error.InvalidActionException;
-import gamebook.error.NodeNotFoundException;
-import gamebook.error.StoryValidationException;
 import gamebook.util.FileParser;
 import gamebook.util.FileWriter;
 
@@ -21,7 +15,7 @@ public class GameBookEditor {
 
     private final Deque<Command> history;
     private final Deque<Command> redoStack;
-
+    
     private final HistoryManager historyManager;
 
     private GameBookEditor(){
@@ -34,70 +28,54 @@ public class GameBookEditor {
         if(instance == null){
             instance = new GameBookEditor();
         }
+
         return instance;
     }
 
-    public void openFile(String filePath) throws FileFormatException, StoryValidationException , CommandExecutionException {
+    public void openFile(String filePath){
         try {
             this.story = FileParser.parseFile(filePath);
         } catch (IOException e) {
-            throw CommandExecutionException.failedToParseFile(filePath);
+            e.printStackTrace();
         }
+        this.currentNode = story.getNode(story.getStartId());
 
-        try {
-            this.currentNode = story.getNode(story.getStartId());
-        } catch (Exception e) {
-            throw StoryValidationException.startNodeMissing(story.getStartId());
-        }
+        // Clear les anciennes opérations
+        historyManager.clear();
+        history.clear();
+        redoStack.clear();
 
-        try {
-            historyManager.clear();
-            history.clear();
-            redoStack.clear();
-            historyManager.save(new StoryMemento(story.deepCopy()));
-        } catch (Exception e) {
-            throw CommandExecutionException.failedToSaveStoryHistory();
-        }
+        // Sauvegarder l’état initial juste après chargement
+        historyManager.save(new StoryMemento(story.deepCopy()));
     }
 
-    public void save(String newPath) throws FileFormatException, CommandExecutionException {
-        if (newPath == null || newPath.isEmpty()) {
-            throw FileFormatException.filePathError(newPath);
-        }
-        try {
-            try {
-                FileWriter.saveStoryToFile(story, newPath);
-            } catch (FileFormatException | IOException e) {
-                throw CommandExecutionException.fileSaveError(newPath);
-            }
-            story.setFilePath(newPath);
-        } catch (CommandExecutionException e) {
-            throw CommandExecutionException.fileSaveError(newPath);
-        }
+    public void save(String newPath) {
+        FileWriter.saveStoryToFile(story, newPath);
+        story.setFilePath(newPath);
     }
+
 
     public void goToNode(int id) {
-        try {
-            Node node = story.hasNode(id) ? story.getNode(id) : new Node(id, "New node");
-            if (!story.hasNode(id)) {
-                story.addNode(node);
-            }
-            executeCommand(new GoToNodeCommand(this, node));
-        } catch (Exception e) {
-            throw NodeNotFoundException.byId(id);
+        Node currentNode;
+        if (!story.hasNode(id)) {
+            currentNode = new Node(id, "New node");
+            story.addNode(currentNode);
+        }else{
+            currentNode = story.getNode(id);
         }
+        executeCommand(new GoToNodeCommand(this, currentNode));
+    }
+
+    public void goToNodeCmd(int id) {
+        this.currentNode = story.getNode(id);
     }
 
     public void goToStartNode() {
-        try {
-            if(story.getNodes().isEmpty()){
-                story.addNode(new Node(0, "New start node"));
-                story.setStartId(0);
-            }
-            goToNode(story.getStartId());
-        } catch (Exception e) {
-            throw NodeNotFoundException.missingStartNode(story.getStartId());
+        if(story.getNodes().size() == 0){
+            story.addNode(new Node(0, "New start node"));
+            story.setStartId(0);
         }
+        goToNode(story.getStartId());
     }
 
     public Node getCurrentNode() {
@@ -109,80 +87,46 @@ public class GameBookEditor {
     }
 
     public void setCurrentNodeText(String text) {
-        try {
-            executeCommand(new EditNodeTextCommand(currentNode, text));
-        } catch (Exception e) {
-            throw NodeNotFoundException.failedToSetText("setCurrentNodeText", e);
-        }
+        executeCommand(new EditNodeTextCommand(currentNode, text));
     }
 
-    public void setAction(int index, int targetId, String label) throws InvalidActionException , FileFormatException {
-        try {
-            Action action = new Action(label, targetId);
-            executeCommand(new ModifyActionCommand(currentNode, index - 1, action));
-        } catch (InvalidActionException e) {
-            throw InvalidActionException.malformedAction(label);
-        }
+    public void setAction(int index, int targetId, String label) {
+        Action action = new Action(label, targetId); // Créer l'action avec le label et le targetId
+        executeCommand(new ModifyActionCommand(currentNode, index-1, action));
     }
 
     public void changeNodeIds(int from, int to, int diff) {
-        try {
-            executeCommand(new ModifyNodeIdsCommand(story, from, to, diff));
-        } catch (NodeNotFoundException e) {
-            throw NodeNotFoundException.byId(from);
-        }
+        executeCommand(new ModifyNodeIdsCommand(story, from, to, diff));
     }
 
     private void executeCommand(Command cmd) {
-        try {
-            historyManager.save(new StoryMemento(story.deepCopy()));
-            cmd.execute();
-            history.push(cmd);
-            redoStack.clear();
-        } catch (Exception e) {
-            throw CommandExecutionException.historyOperationFailed("executeCommand");
-        }
+        historyManager.save(new StoryMemento(story.deepCopy()));
+        cmd.execute();
+        history.push(cmd);
+        redoStack.clear(); // Reset redo after new command
     }
 
     public void undo() {
-        try {
-            if (!history.isEmpty()) {
-                Command cmd = history.pop();
-                redoStack.push(cmd);
-    
-                if (cmd instanceof GoToNodeCommand goToCmd) {
-                    goToCmd.undo();
-                } else {
-                    story = historyManager.undo();
-                    currentNode = story.getNode(currentNode.getId());
-                }
-            }
-        } catch (Exception e) {
-            throw CommandExecutionException.failedToUndo();
+        if (!history.isEmpty()) {
+            Command cmd = history.pop();
+            redoStack.push(cmd);
+            story = historyManager.undo(); // restores full Story snapshot
+            currentNode = story.getNode(currentNode.getId());
         }
     }
-    
 
     public void redo() {
-        try {
-            if (!redoStack.isEmpty()) {
-                Command cmd = redoStack.pop();
-                historyManager.save(new StoryMemento(story.deepCopy()));
-                cmd.execute();
-                history.push(cmd);
-            }
-        } catch (Exception e) {
-            throw CommandExecutionException.failedToRedo();
+        if (!redoStack.isEmpty()) {
+            Command cmd = redoStack.pop();
+            historyManager.save(new StoryMemento(story.deepCopy()));
+            cmd.execute();
+            history.push(cmd);
         }
     }
 
     public void revert(int index) {
-        try {
-            while (index-- > 0 && !history.isEmpty()) {
-                undo();
-            }
-        } catch (Exception e) {
-            throw CommandExecutionException.failedToRevert(index);
+        while (index-- > 0 && !history.isEmpty()) {
+            undo();
         }
     }
 
@@ -191,25 +135,10 @@ public class GameBookEditor {
         System.out.println("0) Current");
         int i = 1;
         for (Command cmd : history) {
-            try {
-                System.out.println(i + ") " + cmd.getDescription());
-            } catch (Exception e) {
-                throw CommandExecutionException.failedToGetHistoryDescription();
-            }
+            System.out.println(i + ") " + cmd.getDescription());
             i++;
         }
     }
 
-    public boolean hasNode(int id) {
-        try {
-            return story.getNode(id) != null;
-        } catch (Exception e) {
-            throw NodeNotFoundException.byId(id);
-        }
-    }    
-
-    public void setCurrentNode(Node node) {
-        this.currentNode = node;
-    }
     
 }

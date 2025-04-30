@@ -1,44 +1,72 @@
 package gamebook.model;
 
-import java.util.HashMap;
-import java.util.Map;
-
-import gamebook.error.NodeNotFoundException;
+import java.util.*;
 
 public class ModifyNodeIdsCommand implements Command {
     private final Story story;
     private final int from;
     private final int to;
     private final int diff;
-    private final Map<Integer, Integer> oldNodeIds;
+
+    private final Map<Integer, Integer> newIdMap = new HashMap<>();
 
     public ModifyNodeIdsCommand(Story story, int from, int to, int diff) {
         this.story = story;
         this.from = from;
         this.to = to;
         this.diff = diff;
-        this.oldNodeIds = new HashMap<>();
     }
 
     @Override
     public void execute() {
+        // Étape 1 : vérifier conflits
         for (int i = from; i <= to; i++) {
-            try {
-                Node node = story.getNode(i);
-                if (node == null) {
-                    throw NodeNotFoundException.missingDuringModification(i);
+            int newId = i + diff;
+            if (story.hasNode(newId) && !isInRange(newId)) {
+                throw new IllegalStateException("Conflict: node ID " + newId + " already exists.");
+            }
+            newIdMap.put(i, newId);
+        }
+
+        // Étape 2 : créer copie des nodes avec nouvel ID
+        Map<Integer, Node> newNodes = new HashMap<>();
+        for (int oldId : newIdMap.keySet()) {
+            System.out.println("L'ancienne node est : Node " + oldId);
+            Node oldNode = story.getNode(oldId);
+            Node newNode = oldNode.deepCopy();
+            newNode.setId(newIdMap.get(oldId));
+            newNodes.put(newNode.getId(), newNode);
+        }
+
+        // Étape 3 : mettre à jour les actions de tous les nodes
+        for (Node node : story.getNodes().values()) {
+            for (Action action : node.getChoices()) {
+                if (newIdMap.containsKey(action.getTargetId())) {
+                    action.setTargetId(newIdMap.get(action.getTargetId()));
                 }
-                oldNodeIds.put(i, node.getId());
-                node.setId(node.getId() + diff);
-            } catch (NodeNotFoundException e) {
-                throw NodeNotFoundException.cannotModifyId(i, e);
             }
         }
+
+        // Étape 4 : supprimer les anciens nodes et ajouter les nouveaux
+        for (int oldId : newIdMap.keySet()) {
+            story.removeNode(oldId);
+        }
+        for (Node node : newNodes.values()) {
+            story.addNode(node);
+        }
+
+        // Étape 5 : mettre à jour le startId si concerné
+        if (newIdMap.containsKey(story.getStartId())) {
+            story.setStartId(newIdMap.get(story.getStartId()));
+        }
+    }
+
+    private boolean isInRange(int id) {
+        return id >= from && id <= to;
     }
 
     @Override
     public void redo() {
-        // On ne catche plus l'exception ici non plus : si redo échoue, il faut que l'erreur soit visible
         execute();
     }
 

@@ -1,9 +1,9 @@
 package gamebook.controller;
 
 import gamebook.dto.NodeDTO;
-import gamebook.error.ControlleurError;
 import gamebook.mapper.NodeMapper;
 import gamebook.model.GameBookEditor;
+
 
 public class GameBookController {
     private final GameBookEditor editor;
@@ -13,101 +13,57 @@ public class GameBookController {
     }
 
     public void loadFile(String path) {
-        if (path == null || path.isEmpty()) {
-            throw ControlleurError.nullOrEmptyFilePath();
-        }
-        try {
-            editor.openFile(path);
-        } catch (Exception e) {
-            throw ControlleurError.errorLoadingFile(e);
-        }
+        editor.openFile(path);
     }
 
     public NodeDTO getCurrentNode() {
-        if (editor.getCurrentNode() == null) {
-            throw ControlleurError.noCurrentNode();
-        }
-        try {
-            return NodeMapper.toDTO(editor.getCurrentNode());
-        } catch (Exception e) {
-            throw ControlleurError.errorGettingCurrentNode(e);
-        }
+        if (editor.getCurrentNode() == null) return null;
+        return NodeMapper.toDTO(editor.getCurrentNode());
     }
 
     public void setCurrentNodeText(String text) {
-        if (text == null || text.isEmpty()) {
-            throw ControlleurError.nullOrEmptyText();
-        }
-        try {
-            editor.setCurrentNodeText(text);
-        } catch (Exception e) {
-            throw ControlleurError.errorSettingNodeText(e);
-        }
+        editor.setCurrentNodeText(text);
     }
 
     public void setAction(int index, int targetId, String label) {
-        if (label == null || label.isEmpty()) {
-            throw ControlleurError.nullOrEmptyActionLabel();
-        }
-        try {
-            editor.setAction(index, targetId, label);
-        } catch (Exception e) {
-            throw ControlleurError.errorSettingAction(e);
-        }
+        editor.setAction(index, targetId, label);
     }
 
     public void goToNode(int id) {
-        if (!editor.hasNode(id)) {
-            throw ControlleurError.nodeDoesNotExist(id);
-        }
-        try {
-            editor.goToNode(id);
-        } catch (Exception e) {
-            throw ControlleurError.errorNavigatingToNode(e);
-        }
+        editor.goToNode(id);
     }
 
     public void save(String path) {
-        if (path == null || path.isEmpty()) {
-            throw ControlleurError.nullOrEmptyFilePath();
-        }
-        try {
-            editor.save(path);
-        } catch (Exception e) {
-            throw ControlleurError.errorSavingFile(e);
-        }
+        editor.save(path);
     }
 
     public void undo() {
-        try {
-            editor.undo();
-        } catch (Exception e) {
-            throw ControlleurError.errorUndoingAction(e);
-        }
+        editor.undo();
     }
 
     public void redo() {
-        try {
-            editor.redo();
-        } catch (Exception e) {
-            throw ControlleurError.errorRedoingAction(e);
-        }
+        editor.redo();
     }
 
     public void showHistory() {
-        try {
-            editor.showHistory();
-        } catch (Exception e) {
-            throw ControlleurError.errorShowingHistory(e);
-        }
+        editor.showHistory();
     }
-
     public void revert(int index) {
         GameBookEditor.getInstance().revert(index);
     }
-    
     public void changeNodeIds(int from, int to, int diff) {
-        GameBookEditor.getInstance().changeNodeIds(from, to, diff);
+        editor.changeNodeIds(from, to, diff);
+    }
+
+    public String getStoryTitle() {
+        return editor.getStory().getTitle();
     }
     
+    public int getStartNodeId() {
+        return editor.getStory().getStartId();
+    }
+    
+    
 }
+
+
