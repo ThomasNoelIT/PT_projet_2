@@ -115,11 +115,32 @@ public class GameBookCLI {
     }
     
 
+    // private void handleOpen(String args) {
+    //     controller.loadFile(args);
+    //     System.out.println("File loaded.");
+    //     showCurrentNode();
+    // }
+
     private void handleOpen(String args) {
-        controller.loadFile(args);
+        String filePath = args;
+    
+        // Keep asking for a path until the file exists
+        while (!new java.io.File(filePath).exists()) {
+            System.out.println("The file '" + filePath + "' does not exist. Please try again.");
+            filePath = ask("Enter the name of the file to open:");
+            if (filePath.isBlank()) {
+                System.out.println("Command cancelled.");
+                return;
+            }
+        }
+    
+        // If we reach here, the file exists
+        controller.loadFile(filePath);
         System.out.println("File loaded.");
         showCurrentNode();
     }
+    
+    
 
     private void handleSave(String args) {
         if (args.isBlank()) {

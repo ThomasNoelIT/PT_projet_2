@@ -56,11 +56,10 @@ public class GameBookEditor {
 
 
     public void goToNode(int id) {
-        Node currentNode;
         if (!story.hasNode(id)) {
             currentNode = new Node(id, "New node");
             story.addNode(currentNode);
-        }else{
+        } else {
             currentNode = story.getNode(id);
         }
         executeCommand(new GoToNodeCommand(this, currentNode));
@@ -71,7 +70,7 @@ public class GameBookEditor {
     }
 
     public void goToStartNode() {
-        if(story.getNodes().size() == 0){
+        if(story.getNodes().isEmpty()){
             story.addNode(new Node(0, "New start node"));
             story.setStartId(0);
         }

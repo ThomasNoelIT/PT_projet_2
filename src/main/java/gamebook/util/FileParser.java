@@ -1,19 +1,27 @@
 package gamebook.util;
 
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 import gamebook.model.Action;
 import gamebook.model.Node;
 import gamebook.model.Story;
 
-import java.io.BufferedReader;
-import java.io.FileReader;
-import java.io.IOException;
-import java.util.*;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
 public class FileParser {
 
     public static Story parseFile(String filePath) throws IOException {
+        File file = new File(filePath);
+        if (!file.exists() || !file.isFile()) {
+            throw new IOException("Le fichier spécifié est introuvable ou invalide : " + filePath);
+        }        
         Map<Integer, Node> nodes = new HashMap<>();
         String title = "Untitled Story";
         int startId = 1;
