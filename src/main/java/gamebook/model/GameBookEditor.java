@@ -78,10 +78,11 @@ public class GameBookEditor {
 
     public void goToNode(int id) {
         try {
+            Node node = story.hasNode(id) ? story.getNode(id) : new Node(id, "New node");
             if (!story.hasNode(id)) {
-                story.addNode(new Node(id, "New node"));
+                story.addNode(node);
             }
-            this.currentNode = story.getNode(id);
+            executeCommand(new GoToNodeCommand(this, node));
         } catch (Exception e) {
             throw NodeNotFoundException.byId(id);
         }
@@ -127,7 +128,7 @@ public class GameBookEditor {
     public void changeNodeIds(int from, int to, int diff) {
         try {
             executeCommand(new ModifyNodeIdsCommand(story, from, to, diff));
-        } catch (Exception e) {
+        } catch (NodeNotFoundException e) {
             throw NodeNotFoundException.byId(from);
         }
     }
@@ -148,13 +149,19 @@ public class GameBookEditor {
             if (!history.isEmpty()) {
                 Command cmd = history.pop();
                 redoStack.push(cmd);
-                story = historyManager.undo();
-                currentNode = story.getNode(currentNode.getId());
+    
+                if (cmd instanceof GoToNodeCommand goToCmd) {
+                    goToCmd.undo();
+                } else {
+                    story = historyManager.undo();
+                    currentNode = story.getNode(currentNode.getId());
+                }
             }
         } catch (Exception e) {
             throw CommandExecutionException.failedToUndo();
         }
     }
+    
 
     public void redo() {
         try {
@@ -200,4 +207,9 @@ public class GameBookEditor {
             throw NodeNotFoundException.byId(id);
         }
     }    
+
+    public void setCurrentNode(Node node) {
+        this.currentNode = node;
+    }
+    
 }

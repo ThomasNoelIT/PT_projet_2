@@ -101,4 +101,13 @@ public class GameBookController {
             throw ControlleurError.errorShowingHistory(e);
         }
     }
+
+    public void revert(int index) {
+        GameBookEditor.getInstance().revert(index);
+    }
+    
+    public void changeNodeIds(int from, int to, int diff) {
+        GameBookEditor.getInstance().changeNodeIds(from, to, diff);
+    }
+    
 }

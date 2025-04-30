@@ -20,7 +20,7 @@ public class GameBookCLI {
             showMenu();
             String choice = scanner.nextLine().trim();
             // System.out.println("\n");
-            try {
+            //try {
                 switch (choice) {
                     case "1" -> loadFile();
                     case "2" -> viewCurrentNode();
@@ -31,15 +31,17 @@ public class GameBookCLI {
                     case "7" -> controller.undo();
                     case "8" -> controller.redo();
                     case "9" -> controller.showHistory();
+                    case "10" -> revertHistory();
+                    case "11" -> changeNodeIds();
                     case "0" -> {
                         System.out.println("Goodbye!");
                         return;
                     }
                     default -> System.out.println("Invalid option.");
                 }
-            } catch (Exception e) {
-                throw ControlleurError.invalidMenuOption(choice);
-            }
+            // } catch (Exception e) {
+            //     throw ControlleurError.invalidMenuOption(choice);
+            // }
         }
     }
 
@@ -55,6 +57,8 @@ public class GameBookCLI {
         System.out.println("7. Undo");
         System.out.println("8. Redo");
         System.out.println("9. Show history");
+        System.out.println("10. Revert to previous version");
+        System.out.println("11. Change node IDs");
         System.out.println("0. Exit");
         System.out.print("Choose an option: ");
     }
@@ -160,4 +164,35 @@ public class GameBookCLI {
             throw ControlleurError.errorSavingFile(e);
         }
     }
+    private void revertHistory() {
+        try {
+            System.out.print("Enter how many steps to revert: ");
+            int steps = Integer.parseInt(scanner.nextLine());
+            controller.revert(steps);
+            System.out.println("Reverted " + steps + " step(s).");
+        } catch (NumberFormatException e) {
+            System.out.println("Invalid number format.");
+        }
+        //gérer erreur
+    }
+    
+    private void changeNodeIds() {
+        try {
+            System.out.print("Enter starting ID: ");
+            int from = Integer.parseInt(scanner.nextLine());
+    
+            System.out.print("Enter ending ID: ");
+            int to = Integer.parseInt(scanner.nextLine());
+    
+            System.out.print("Enter offset (positive or negative): ");
+            int diff = Integer.parseInt(scanner.nextLine());
+    
+            controller.changeNodeIds(from, to, diff);
+            System.out.println("Node IDs changed.");
+        } catch (NumberFormatException e) {
+            System.out.println("Invalid number format.");
+        }
+        //gérer erreur
+    }
+    
 }
