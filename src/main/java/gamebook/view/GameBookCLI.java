@@ -1,7 +1,6 @@
 
 package gamebook.view;
 
-import java.io.IOException;
 import java.util.Scanner;
 
 import gamebook.controller.GameBookController;
@@ -11,6 +10,7 @@ public class GameBookCLI {
     private final Scanner scanner = new Scanner(System.in);
     private final GameBookController controller;
     private boolean inHistoryView = false;
+    private boolean isFileLoaded = false;
 
     public GameBookCLI(GameBookController controller) {
         this.controller = controller;
@@ -115,13 +115,6 @@ public class GameBookCLI {
         };
     }
     
-
-    // private void handleOpen(String args) {
-    //     controller.loadFile(args);
-    //     System.out.println("File loaded.");
-    //     showCurrentNode();
-    // }
-
     private void handleOpen(String args) {
         String filePath = args;
     
@@ -139,27 +132,20 @@ public class GameBookCLI {
         controller.loadFile(filePath);
         System.out.println("File loaded.");
         showCurrentNode();
+        isFileLoaded = true;
     }
     
     
 
     private void handleSave(String args) {
-        String filePath = args.isBlank() ? "defaultFile.txt" : args;
-        
-        try {
-            // Si le fichier n'existe pas, crée-le
-            java.io.File file = new java.io.File(filePath);
-            if (!file.exists()) {
-                file.createNewFile();
-                System.out.println("File '" + filePath + "' did not exist, so it has been created.");
-            }
-
-            controller.save(filePath);
-            System.out.println("File saved.");
-        } catch (IOException e) {
-            System.out.println("Error while saving the file: " + e.getMessage());
+        if (!isFileLoaded) {
+            System.out.println("No file has been loaded yet. Please open a file before saving.");
+            return;
         }
+        controller.save(args);
+        System.out.println("File saved.");
     }
+
 
 
     private void handleNode(String args) {
