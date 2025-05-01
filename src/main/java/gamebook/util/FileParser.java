@@ -11,16 +11,18 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import gamebook.exception.ExceptionHandler;
+import gamebook.exception.InvalidDataFormatException;
 import gamebook.model.Action;
 import gamebook.model.Node;
 import gamebook.model.Story;
 
 public class FileParser {
 
-    public static Story parseFile(String filePath) throws IOException {
+    public static Story parseFile(String filePath) throws IOException, InvalidDataFormatException {
         File file = new File(filePath);
         if (!file.exists() || !file.isFile()) {
-            throw new IOException("Le fichier spécifié est introuvable ou invalide : " + filePath);
+            throw new InvalidDataFormatException("File does not exist or is not a valid file: " + filePath);
         }        
         Map<Integer, Node> nodes = new HashMap<>();
         String title = "Untitled Story";
@@ -52,29 +54,41 @@ public class FileParser {
                     String header = line.substring(2).trim();
 
                     if (header.equalsIgnoreCase("StoryTitle")) {
-                        title = reader.readLine().trim();
+                        String rawTitle = reader.readLine();
+                        if (rawTitle == null) {
+                            throw new InvalidDataFormatException("StoryTitle section is empty or malformed.");
+                        }
+                        title = rawTitle.trim();
                     } else if (header.equalsIgnoreCase("StoryData")) {
-                        String json = reader.readLine().trim();
+                        String rawJson = reader.readLine();
+                        if (rawJson == null) {
+                            throw new InvalidDataFormatException("StoryData section is empty or malformed.");
+                        }
+                        String json = rawJson.trim();
                         if (json.contains("\"start\"")) {
                             startId = Integer.parseInt(json.replaceAll("[^0-9]", ""));
                         }
-                    } else {
+                    }
+                     else {
                         try {
                             currentNodeId = Integer.parseInt(header);
                         } catch (NumberFormatException e) {
-                            currentNodeId = -1; // ligne malformée
+                            ExceptionHandler.handleException(e);
+                            currentNodeId = -1;
                         }
                     }
                 } else {
-                    // Texte ou action
                     Matcher matcher = actionPattern.matcher(line);
                     if (matcher.find()) {
-                        // Il peut y avoir plusieurs actions sur une ligne
                         matcher.reset();
                         while (matcher.find()) {
                             String actionText = matcher.group(1).trim();
-                            int targetId = Integer.parseInt(matcher.group(2).trim());
-                            currentActions.add(new Action(actionText, targetId));
+                            try {
+                                int targetId = Integer.parseInt(matcher.group(2).trim());
+                                currentActions.add(new Action(actionText, targetId));
+                            } catch (NumberFormatException e) {
+                                ExceptionHandler.handleException(e);
+                            }
                         }
                     } else {
                         currentText.append(line).append("\n");

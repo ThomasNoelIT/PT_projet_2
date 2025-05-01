@@ -1,6 +1,7 @@
 package gamebook.controller;
 
 import gamebook.dto.NodeDTO;
+import gamebook.exception.InvalidDataFormatException;
 import gamebook.mapper.NodeMapper;
 import gamebook.model.GameBookEditor;
 
@@ -12,7 +13,7 @@ public class GameBookController {
         this.editor = GameBookEditor.getInstance();
     }
 
-    public void loadFile(String path) {
+    public void loadFile(String path) throws InvalidDataFormatException{
         editor.openFile(path);
     }
 

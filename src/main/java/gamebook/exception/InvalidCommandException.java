@@ -1,0 +1,11 @@
+package gamebook.exception;
+
+public class InvalidCommandException extends BaseException {
+    public InvalidCommandException(String message) {
+        super(message);
+    }
+
+    public InvalidCommandException(String message, Throwable cause) {
+        super(message, cause);
+    }
+}

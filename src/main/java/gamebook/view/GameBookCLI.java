@@ -5,6 +5,8 @@ import java.util.Scanner;
 
 import gamebook.controller.GameBookController;
 import gamebook.dto.NodeDTO;
+import gamebook.exception.ExceptionHandler;
+import gamebook.exception.InvalidDataFormatException;
 
 public class GameBookCLI {
     private final Scanner scanner = new Scanner(System.in);
@@ -35,8 +37,9 @@ public class GameBookCLI {
                 }
                 // System.out.println("[OK] Command executed : " + command + (args.isEmpty() ? "" : " " + args));
             } catch (Exception e) {
-                System.out.println("Error: " + e.getMessage());
+                ExceptionHandler.handleException(e);
             }
+            
         }
     }    
 
@@ -84,7 +87,7 @@ public class GameBookCLI {
         System.out.println();
     }
     
-    private void processCommand(String command, String args) {
+    private void processCommand(String command, String args) throws InvalidDataFormatException {
         command = mapShortCommand(command);
         
         switch (command) {
@@ -115,10 +118,8 @@ public class GameBookCLI {
         };
     }
     
-    private void handleOpen(String args) {
+    private void handleOpen(String args) throws InvalidDataFormatException{
         String filePath = args;
-    
-        // Keep asking for a path until the file exists
         while (!new java.io.File(filePath).exists()) {
             System.out.println("The file '" + filePath + "' does not exist. Please try again.");
             filePath = ask("Enter the name of the file to open:");
@@ -128,7 +129,6 @@ public class GameBookCLI {
             }
         }
     
-        // If we reach here, the file exists
         controller.loadFile(filePath);
         System.out.println("File loaded.");
         showCurrentNode();
@@ -139,26 +139,54 @@ public class GameBookCLI {
 
     private void handleSave(String args) {
         if (!isFileLoaded) {
-            System.out.println("No file has been loaded yet. Please open a file before saving.");
-            return;
+            if (args == null || args.isBlank() || !new java.io.File(args).exists()) {
+                System.out.println("No file has been loaded yet. Please open a file before saving.");
+                return;
+            }
+    
+            try {
+                controller.loadFile(args);
+                System.out.println("File loaded automatically before saving.");
+                showCurrentNode();
+                isFileLoaded = true;
+            } catch (InvalidDataFormatException e) {
+                System.out.println("Failed to load the file: " + e.getMessage());
+                System.out.println("No file has been loaded yet. Please open a file before saving.");
+                return;
+            }
         }
+    
         controller.save(args);
         System.out.println("File saved.");
     }
+    
 
 
 
     private void handleNode(String args) {
+        if (!isFileLoaded) {
+            System.out.println("No file loaded. Please open a file before using 'node'.");
+            return;
+        }        
         if (args.isBlank()) {
             controller.getStartNodeId();
         } else {
-            int id = Integer.parseInt(args);
-            controller.goToNode(id);
+            try {
+                int id = Integer.parseInt(args);
+                controller.goToNode(id);
+            } catch (NumberFormatException e) {
+                ExceptionHandler.handleException(e);
+                return;
+            }
         }
         showCurrentNode();
     }
 
     private void handleSet(String args) {
+        if (!isFileLoaded) {
+            System.out.println("No file loaded. Please open a file before using 'set'.");
+            return;
+        }        
         if (args.startsWith("text ")) {
             String newText = args.substring(5).replace("\\", "\n");
             controller.setCurrentNodeText(newText);
@@ -176,7 +204,8 @@ public class GameBookCLI {
                 controller.setAction(index, target, label);
                 System.out.println("Action updated.");
             } catch (NumberFormatException e) {
-                System.out.println("Error: index and target must be valid integers.");
+                ExceptionHandler.handleException(e);
+                return;
             }
         } else if (args.startsWith("ids ")) {
             String[] tokens = args.substring(4).split("\\s+");
@@ -191,7 +220,8 @@ public class GameBookCLI {
                 controller.changeNodeIds(from, to, diff);
                 System.out.println("Node IDs updated.");
             } catch (NumberFormatException e) {
-                System.out.println("Error: from, to, and diff must be valid integers.");
+                ExceptionHandler.handleException(e);
+                return;
             }
         } else {
             System.out.println("Unknown set command.");
@@ -200,12 +230,21 @@ public class GameBookCLI {
     }
 
     private void handleUndo() {
+        if (!isFileLoaded) {
+            System.out.println("No file loaded. Cannot undo.");
+            return;
+        }        
         controller.undo();
         System.out.println("Undo executed.");
         showCurrentNode();
     }
     
     private void handleRedo() {
+        if (!isFileLoaded) {
+            System.out.println("No file loaded. Cannot redo.");
+            return;
+        }
+        
         controller.redo();
         System.out.println("Redo executed.");
         showCurrentNode();
@@ -240,7 +279,7 @@ public class GameBookCLI {
             String input = scanner.nextLine();
             return input != null ? input.trim() : "";
         } catch (Exception e) {
-            System.out.println("Input error: " + e.getMessage());
+            ExceptionHandler.handleException(e);
             return "";
         }
     }

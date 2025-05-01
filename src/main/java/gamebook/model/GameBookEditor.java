@@ -3,6 +3,7 @@ import java.io.IOException;
 import java.util.ArrayDeque;
 import java.util.Deque;
 
+import gamebook.exception.InvalidDataFormatException;
 import gamebook.util.FileParser;
 import gamebook.util.FileWriter;
 
@@ -32,7 +33,7 @@ public class GameBookEditor {
         return instance;
     }
 
-    public void openFile(String filePath){
+    public void openFile(String filePath) throws InvalidDataFormatException {
         try {
             this.story = FileParser.parseFile(filePath);
         } catch (IOException e) {
