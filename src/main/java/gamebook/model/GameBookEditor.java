@@ -3,7 +3,9 @@ import java.io.IOException;
 import java.util.ArrayDeque;
 import java.util.Deque;
 
+import gamebook.exception.ExceptionHandler;
 import gamebook.exception.InvalidDataFormatException;
+import gamebook.exception.NodeNotFoundException;
 import gamebook.util.FileParser;
 import gamebook.util.FileWriter;
 
@@ -37,7 +39,8 @@ public class GameBookEditor {
         try {
             this.story = FileParser.parseFile(filePath);
         } catch (IOException e) {
-            e.printStackTrace();
+            ExceptionHandler.handleException(e);
+            return;
         }
         this.currentNode = story.getNode(story.getStartId());
 
@@ -50,10 +53,11 @@ public class GameBookEditor {
         historyManager.save(new StoryMemento(story.deepCopy()));
     }
 
-    public void save(String newPath) {
+    public void save(String newPath) throws IOException {
         FileWriter.saveStoryToFile(story, newPath);
         story.setFilePath(newPath);
     }
+    
 
 
     public void goToNode(int id) {
@@ -67,8 +71,13 @@ public class GameBookEditor {
     }
 
     public void goToNodeCmd(int id) {
+        if (!story.hasNode(id)) {
+            ExceptionHandler.handleException(new IllegalArgumentException("Node ID " + id + " does not exist."));
+            return;
+        }
         this.currentNode = story.getNode(id);
     }
+    
 
     public void goToStartNode() {
         if(story.getNodes().isEmpty()){
@@ -87,11 +96,19 @@ public class GameBookEditor {
     }
 
     public void setCurrentNodeText(String text) {
+        if (currentNode == null) {
+            ExceptionHandler.handleException(new NodeNotFoundException("No current node is selected."));
+            return;
+        }
         executeCommand(new EditNodeTextCommand(currentNode, text));
     }
 
     public void setAction(int index, int targetId, String label) {
-        Action action = new Action(label, targetId); // Créer l'action avec le label et le targetId
+        if (currentNode == null) {
+            ExceptionHandler.handleException(new NodeNotFoundException("No current node is selected."));
+            return;
+        }
+        Action action = new Action(label, targetId);
         executeCommand(new ModifyActionCommand(currentNode, index-1, action));
     }
 

@@ -1,6 +1,7 @@
 
 package gamebook.view;
 
+import java.io.IOException;
 import java.util.Scanner;
 
 import gamebook.controller.GameBookController;
@@ -35,8 +36,7 @@ public class GameBookCLI {
                 } else {
                     processCommand(command, args);
                 }
-                // System.out.println("[OK] Command executed : " + command + (args.isEmpty() ? "" : " " + args));
-            } catch (Exception e) {
+            } catch (InvalidDataFormatException | IOException e) {
                 ExceptionHandler.handleException(e);
             }
             
@@ -45,28 +45,41 @@ public class GameBookCLI {
 
     private void printHelp() {
         System.out.println("\n=== Available Commands ===");
-        System.out.println("open <filename>             - Open a gamebook file");
-        System.out.println("save [<filename>]           - Save the gamebook to a file");
-        System.out.println("node [<id>]                 - Go to a node (default = 1)");
-        System.out.println("set text <text>             - Set text for current node (use '\\' for line breaks)");
-        System.out.println("set action <i> <t> <l>      - Set action i to target t with label l");
-        System.out.println("set ids <from> <to> <diff>  - Change node IDs");
-        System.out.println("history                     - View command history");
-        System.out.println("undo                        - Undo last change");
-        System.out.println("redo                        - Redo last undone change");
-        System.out.println("help                        - Show this help");
-        System.out.println("exit                        - Quit the program");
-        System.out.println();
-    }    
+        System.out.println(" File Operations:");
+        System.out.println("  open <filename>      (o)   - Open a gamebook file");
+        System.out.println("  save [<filename>]    (s)   - Save the gamebook to a file");
+    
+        System.out.println("\n Navigation & Edition:");
+        System.out.println("  node [<id>]          (n)   - Go to a node (default = 1)");
+        System.out.println("  set text <text>            - Set text for current node (use '\\' for line breaks)");
+        System.out.println("  set action <i> <t> <l>     - Set action i to target t with label l");
+        System.out.println("  set ids <from> <to> <diff> - Change node IDs");
+    
+        System.out.println("\n History & State:");
+        System.out.println("  history              (his) - View command history");
+        System.out.println("  undo                 (u)   - Undo last change");
+        System.out.println("  redo                 (r)   - Redo last undone change");
+    
+        System.out.println("\n Miscellaneous:");
+        System.out.println("  help                 (h)   - Show this help message");
+        System.out.println("  exit                 (x)   - Quit the program\n");
+    }
+        
 
     private void processHistoryView(String command, String args) {
+        command = mapShortCommand(command);
+    
         switch (command) {
             case "revert" -> {
-                int index = Integer.parseInt(args);
-                controller.revert(index);
-                inHistoryView = false;
-                System.out.println("Reverted to state " + index);
-                System.out.println("Returning to main CLI.");
+                try {
+                    int index = Integer.parseInt(args);
+                    controller.revert(index);
+                    inHistoryView = false;
+                    System.out.println("Reverted to state " + index);
+                    System.out.println("Returning to main CLI.");
+                } catch (NumberFormatException e) {
+                    System.out.println("Invalid index. Usage: revert <index>");
+                }
             }
             case "back" -> {
                 inHistoryView = false;
@@ -77,17 +90,19 @@ public class GameBookCLI {
             default -> System.out.println("Only 'revert <index>', 'back', 'help' or 'exit' allowed in history view. Type 'help' for more information.");
         }
     }
+    
 
     private void printHistoryHelp() {
         System.out.println("\n=== History Mode Commands ===");
-        System.out.println("revert <index> - Revert to the state at the given index");
-        System.out.println("back           - Return to main command interface");
-        System.out.println("help           - Show this help message");
-        System.out.println("exit           - Quit the program");
+        System.out.println("revert <index> (rev <index>) - Revert to the state at the given index");
+        System.out.println("back            (b)          - Return to main command interface");
+        System.out.println("help            (h)          - Show this help message");
+        System.out.println("exit            (x)          - Quit the program");
         System.out.println();
     }
     
-    private void processCommand(String command, String args) throws InvalidDataFormatException {
+    
+    private void processCommand(String command, String args) throws InvalidDataFormatException , IOException {
         command = mapShortCommand(command);
         
         switch (command) {
@@ -106,17 +121,20 @@ public class GameBookCLI {
     
     private String mapShortCommand(String command) {
         return switch (command) {
-            case "o" -> "open";
-            case "s" -> "save";
-            case "n" -> "node";
-            case "u" -> "undo";
-            case "r" -> "redo";
-            case "h" -> "help";
-            case "x" -> "exit";
+            case "o"   -> "open";
+            case "s"   -> "save";
+            case "n"   -> "node";
             case "his" -> "history";
-            default -> command;
+            case "u"   -> "undo";
+            case "r"   -> "redo";
+            case "x"   -> "exit";
+            case "h"   -> "help";
+            case "b"   -> "back";
+            case "rev" -> "revert";
+            default    -> command;
         };
     }
+    
     
     private void handleOpen(String args) throws InvalidDataFormatException{
         String filePath = args;
@@ -137,7 +155,7 @@ public class GameBookCLI {
     
     
 
-    private void handleSave(String args) {
+    private void handleSave(String args) throws IOException {
         if (!isFileLoaded) {
             if (args == null || args.isBlank() || !new java.io.File(args).exists()) {
                 System.out.println("No file has been loaded yet. Please open a file before saving.");
@@ -168,7 +186,7 @@ public class GameBookCLI {
             System.out.println("No file loaded. Please open a file before using 'node'.");
             return;
         }        
-        if (args.isBlank()) {
+        if (args == null || args.isBlank()) {
             controller.getStartNodeId();
         } else {
             try {
@@ -262,16 +280,22 @@ public class GameBookCLI {
             System.out.println("No node selected.");
             return;
         }
-        System.out.println("\n--- Node " + node.getId() + " ---");
-        System.out.println("Story Title: " + controller.getStoryTitle());
-        System.out.println("Start Node: " + controller.getStartNodeId());
-        System.out.println("Current Node ID: " + node.getId());
-        System.out.println("Node Text:\n" + node.getText());
+    
+        System.out.println("\n=== Node " + node.getId() + " ===");
+        System.out.println("Title       : " + controller.getStoryTitle());
+        System.out.println("Start Node  : " + controller.getStartNodeId());
+        System.out.println("Current ID  : " + node.getId());
+        System.out.println("------------ Text ------------");
+        System.out.println(node.getText());
+        System.out.println("---------- Actions -----------");
+    
         int i = 1;
         for (String action : node.getChoices()) {
             System.out.println(i++ + ") " + action);
         }
+        System.out.println("==============================\n");
     }
+    
 
     private String ask(String prompt) {
         System.out.print(prompt + " ");

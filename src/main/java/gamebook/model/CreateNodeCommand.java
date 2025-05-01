@@ -1,8 +1,8 @@
 package gamebook.model;
 
 public class CreateNodeCommand implements Command {
-    private Story story;
-    private Node node;
+    private final Story story;
+    private final Node node;
 
     public CreateNodeCommand(Story story, int nodeId) {
         this.story = story;

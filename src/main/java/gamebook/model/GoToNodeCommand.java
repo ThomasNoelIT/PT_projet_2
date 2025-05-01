@@ -1,8 +1,8 @@
 package gamebook.model;
 
 public class GoToNodeCommand implements Command {
-    private GameBookEditor editor;
-    private Node newNode;
+    private final GameBookEditor editor;
+    private final Node newNode;
 
     public GoToNodeCommand(GameBookEditor editor, Node newNode) {
         this.editor = editor;

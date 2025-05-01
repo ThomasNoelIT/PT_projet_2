@@ -17,15 +17,22 @@ public class History {
     }
 
     public void recordStep(Node node, Action action) {
+        if (node == null) {
+            throw new IllegalArgumentException("Node cannot be null");
+        }
         visitedNodes.add(node);
         if (action != null) {
             choices.add(action);
         }
     }
-
+    
     public void recordNodeOnly(Node node) {
+        if (node == null) {
+            throw new IllegalArgumentException("Node cannot be null");
+        }
         visitedNodes.add(node);
     }
+    
 
     public List<Node> getVisitedNodes() {
         return visitedNodes;

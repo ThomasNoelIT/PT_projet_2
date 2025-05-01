@@ -66,8 +66,13 @@ public class FileParser {
                         }
                         String json = rawJson.trim();
                         if (json.contains("\"start\"")) {
-                            startId = Integer.parseInt(json.replaceAll("[^0-9]", ""));
+                            try {
+                                startId = Integer.parseInt(json.replaceAll("[^0-9]", ""));
+                            } catch (NumberFormatException e) {
+                                throw new InvalidDataFormatException("Invalid startId format in StoryData section.");
+                            }
                         }
+                        
                     }
                      else {
                         try {
@@ -99,6 +104,9 @@ public class FileParser {
             // Dernier bloc
             if (currentNodeId != -1) {
                 Node node = new Node(currentNodeId, currentText.toString().trim());
+                if (nodes.containsKey(currentNodeId)) {
+                    throw new InvalidDataFormatException("Duplicate node ID found: " + currentNodeId);
+                }                
                 node.setChoices(currentActions);
                 nodes.put(currentNodeId, node);
             }
@@ -108,6 +116,8 @@ public class FileParser {
             story.setNodes(nodes);
             story.setFilePath(filePath);
             return story;
+        } catch (IOException e) {
+            throw new IOException("Error reading the file: " + filePath, e);
         }
     }
 }

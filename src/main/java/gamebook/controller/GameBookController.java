@@ -1,5 +1,7 @@
 package gamebook.controller;
 
+import java.io.IOException;
+
 import gamebook.dto.NodeDTO;
 import gamebook.exception.InvalidDataFormatException;
 import gamebook.mapper.NodeMapper;
@@ -34,7 +36,7 @@ public class GameBookController {
         editor.goToNode(id);
     }
 
-    public void save(String path) {
+    public void save(String path) throws IOException {
         editor.save(path);
     }
 

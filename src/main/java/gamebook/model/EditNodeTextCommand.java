@@ -1,9 +1,9 @@
 package gamebook.model;
 
 public class EditNodeTextCommand implements Command {
-    private Node node;
-    private String oldText;
-    private String newText;
+    private final Node node;
+    private final String oldText;
+    private final String newText;
 
     public EditNodeTextCommand(Node node, String newText) {
         this.node = node;

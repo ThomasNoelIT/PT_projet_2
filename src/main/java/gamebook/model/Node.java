@@ -71,13 +71,11 @@ public class Node {
     }
 
     public Node deepCopy() {
-        // Créer une nouvelle instance de Node avec la même id et texte
         Node copiedNode = new Node(this.id, this.text);
         
-        // Créer une copie profonde de la liste des choix
         List<Action> copiedChoices = new ArrayList<>();
         for (Action action : this.choices) {
-            copiedChoices.add(action.deepCopy());  // Copie profonde des actions
+            copiedChoices.add(action.deepCopy());
         }
         
         copiedNode.setChoices(copiedChoices);

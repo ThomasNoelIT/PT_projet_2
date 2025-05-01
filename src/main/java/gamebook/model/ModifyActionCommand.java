@@ -1,10 +1,10 @@
 package gamebook.model;
 
 public class ModifyActionCommand implements Command {
-    private Node node;
-    private Action action;
-    private Action oldAction;
-    private int actionIndex;
+    private final Node node;
+    private final Action action;
+    private final Action oldAction;
+    private final int actionIndex;
 
     public ModifyActionCommand(Node node, int actionIndex, Action action) {
         this.node = node;

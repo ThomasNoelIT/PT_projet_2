@@ -7,9 +7,8 @@ public class Story {
 
     private String title;
     private String filePath;
-    private int startId;  // Utilisation de 'int' pour correspondre à 'Node'
+    private int startId;
 
-    // Les nœuds sont indexés par leur ID (sous forme d'entier)
     private Map<Integer, Node> nodes;
 
     public Story(String title, int startId) {
