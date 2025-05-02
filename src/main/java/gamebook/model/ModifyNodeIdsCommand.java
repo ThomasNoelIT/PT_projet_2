@@ -61,11 +61,6 @@ public class ModifyNodeIdsCommand implements Command {
             }
         }
 
-        // Affichage du mapping
-        // for (Map.Entry<Integer, Integer> entry : newIdMap.entrySet()) {
-        //     System.out.println("Node " + entry.getKey() + " -> " + entry.getValue());
-        // }
-
         // Étape 3 : copier les nodes avec le nouvel ID
         Map<Integer, Node> newNodes = new HashMap<>();
         for (Map.Entry<Integer, Integer> entry : newIdMap.entrySet()) {

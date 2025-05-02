@@ -25,14 +25,9 @@ tasks.withType<JavaCompile>().configureEach {
 }
 
 dependencies {
-    // Dépendances de test JUnit
     testImplementation("org.junit.jupiter:junit-jupiter-api:5.10.0")
     testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:5.10.0")
-
-        // Ajout de Mockito pour les tests
     testImplementation("org.mockito:mockito-core:5.0.0")
-
-    // Ajout de l'extension Mockito pour JUnit Jupiter
     testImplementation("org.mockito:mockito-junit-jupiter:5.0.0")
 }
 

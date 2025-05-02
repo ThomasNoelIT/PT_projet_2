@@ -67,8 +67,6 @@ public class GameBookEditor {
         FileWriter.saveStoryToFile(story, newPath);
         story.setFilePath(newPath);
     }
-    
-
 
     public void goToNode(int id) {
         if (!story.hasNode(id)) {
@@ -115,7 +113,6 @@ public class GameBookEditor {
 
     public void changeNodeIds(int from, int to, int diff) {
         executeCommand(new ModifyNodeIdsCommand(story, from, to, diff));
-        // currentNode = story.getNode(currentNode.getId());
 
         int id = from + diff;
         if (!story.hasNode(id)) {
@@ -135,7 +132,6 @@ public class GameBookEditor {
         cmd.execute();
         history.push(cmd);
         
-        // Ne pas vider redoStack si la commande n'est pas un redo
         if (!isRedoing) {
             redoStack.clear(); // Reset redo after new command
         }
@@ -239,6 +235,4 @@ public class GameBookEditor {
             index++;
         }
     }
-    
-    
 }
