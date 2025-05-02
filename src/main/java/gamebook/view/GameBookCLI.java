@@ -260,6 +260,7 @@ public class GameBookCLI {
                 int diff = Integer.parseInt(tokens[2]);
                 controller.changeNodeIds(from, to, diff);
                 System.out.println("Node IDs updated.");
+                // controller.goToNode(from + diff);
             } catch (NumberFormatException e) {
                 ExceptionHandler.handleException(e);
                 return;

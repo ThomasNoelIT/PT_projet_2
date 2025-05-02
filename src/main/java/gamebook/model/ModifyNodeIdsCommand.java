@@ -1,7 +1,9 @@
 package gamebook.model;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 public class ModifyNodeIdsCommand implements Command {
     private final Story story;
@@ -20,69 +22,105 @@ public class ModifyNodeIdsCommand implements Command {
 
     @Override
     public void execute() {
-        // Étape 1 : vérifier conflits
-        System.out.println("==== Mapping prévu des IDs (avant décalage) ====");
-        for (int i = from; i <= to; i++) {
-            if (!story.hasNode(i)) {
-                System.err.println("Warning: node ID " + i + " does not exist and will be skipped.");
-                continue;
+        // System.out.println("==== Mapping prévu des IDs ====");
+
+        Set<Integer> visited = new HashSet<>();
+
+        // Étape 1 : construire le mapping récursif
+        if (diff > 0) {
+            for (int i = to; i >= from; i--) {
+                if (story.hasNode(i)) {
+                    computeCascadeMapping(i, diff, newIdMap, visited);
+                }
             }
-        
-            int newId = i + diff;
-            if (story.hasNode(newId) && !isInRange(newId)) {
-                throw new IllegalStateException("Conflict: node ID " + newId + " already exists.");
-            }
-            newIdMap.put(i, newId);
-            System.out.println("Node " + i + " -> " + newId);
-        }
-        
-    
-        // Étape 2 : créer copie des nodes avec nouvel ID
-        Map<Integer, Node> newNodes = new HashMap<>();
-        for (int oldId : newIdMap.keySet()) {
-            Node oldNode = story.getNode(oldId);
-            if (oldNode == null) {
-                return;
-            }
-    
-            Node newNode = oldNode.deepCopy();
-            newNode.setId(newIdMap.get(oldId));
-            newNodes.put(newNode.getId(), newNode);
-        }
-    
-        // Étape 3 : mettre à jour les actions de tous les nodes
-        for (Node node : story.getNodes().values()) {
-            for (Action action : node.getChoices()) {
-                if (newIdMap.containsKey(action.getTargetId())) {
-                    action.setTargetId(newIdMap.get(action.getTargetId()));
+        } else {
+            for (int i = from; i <= to; i++) {
+                if (story.hasNode(i)) {
+                    computeCascadeMapping(i, diff, newIdMap, visited);
                 }
             }
         }
-    
-        // Étape 4 : supprimer les anciens nodes et ajouter les nouveaux
+
+        // Vérification finale : pas de doublons
+        Set<Integer> newIds = new HashSet<>();
+        for (int newId : newIdMap.values()) {
+            if (!newIds.add(newId)) {
+                throw new IllegalStateException("Conflict: new ID " + newId + " mapped more than once.");
+            }
+        }
+
+        // Affichage du mapping
+        // for (Map.Entry<Integer, Integer> entry : newIdMap.entrySet()) {
+        //     System.out.println("Node " + entry.getKey() + " -> " + entry.getValue());
+        // }
+
+        // Étape 3 : copier les nodes avec le nouvel ID
+        Map<Integer, Node> newNodes = new HashMap<>();
+        for (Map.Entry<Integer, Integer> entry : newIdMap.entrySet()) {
+            int oldId = entry.getKey();
+            int newId = entry.getValue();
+
+            Node original = story.getNode(oldId);
+            Node copy = new Node(original);
+
+            copy.setId(newId); // Assure-toi que l’ID est mis à jour
+            newNodes.put(newId, copy);
+        }
+
+        // Étape 4 : mettre à jour les actions des nouveaux nodes
+        for (Node node : newNodes.values()) {
+            for (Action action : node.getChoices()) {
+                int targetId = action.getTargetId();
+                if (newIdMap.containsKey(targetId)) {
+                    action.setTargetId(newIdMap.get(targetId)); // Redirige vers la nouvelle ID
+                }
+            }
+        }
+
+        // Étape 5 : supprimer les anciens nodes et ajouter les nouveaux
         for (int oldId : newIdMap.keySet()) {
-            story.removeNode(oldId);
+            story.removeNode(oldId); // Supprimer les anciens
         }
         for (Node node : newNodes.values()) {
-            story.addNode(node);
+            story.addNode(node); // Ajouter les nouveaux
+        }
+
+        // Étape 6 : mise à jour du startId si besoin
+        int startId = story.getStartId();
+        if (newIdMap.containsKey(startId)) {
+            story.setStartId(newIdMap.get(startId));
+        }
+
+        System.out.println("==== Final mapping applied (nodes inserted) ====");
+        for (Map.Entry<Integer, Integer> entry : newIdMap.entrySet()) {
+            System.out.println("Node " + entry.getKey() + " -> " + entry.getValue());
+        }
+
+    }
+
+    
+    private void computeCascadeMapping(int id, int shift, Map<Integer, Integer> mapping, Set<Integer> visited) {
+        int newId = id + shift;
+    
+        // Stop si déjà traité
+        if (visited.contains(id)) return;
+        visited.add(id);
+    
+        if (story.hasNode(newId) && !mapping.containsKey(newId)) {
+            // Le node destination existe, il faut le décaler d'abord
+            computeCascadeMapping(newId, shift, mapping, visited);
         }
     
-        // Étape 5 : mise à jour du startId
-        if (newIdMap.containsKey(story.getStartId())) {
-            story.setStartId(newIdMap.get(story.getStartId()));
-        }
-    
-        // Affichage final
-        System.out.println("==== Mapping final appliqué (nœuds insérés) ====");
-        for (Map.Entry<Integer, Node> entry : newNodes.entrySet()) {
-            System.out.println("Node " + (entry.getValue().getId()) + " inséré.");
-        }
+        // Ensuite on peut mapper ce node
+        mapping.put(id, newId);
     }
     
 
-    private boolean isInRange(int id) {
-        return id >= from && id <= to;
-    }
+    
+
+    // private boolean isInRange(int id) {
+    //     return id >= from && id <= to;
+    // }
 
     // @Override
     // public void redo() {

@@ -14,6 +14,15 @@ public class Node {
         this.choices = new ArrayList<>();
     }
 
+    public Node(Node node) {
+        this.id = node.id;
+        this.text = node.text;
+        this.choices = new ArrayList<>();
+        for (Action action : node.choices) {
+            this.choices.add(action.deepCopy());
+        }
+    }
+
     // Getters et setters
     public int getId() {
         return id;

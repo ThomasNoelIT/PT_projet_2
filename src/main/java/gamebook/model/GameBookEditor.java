@@ -53,7 +53,7 @@ public class GameBookEditor {
         redoStack.clear();
 
         // Sauvegarder l’état initial juste après chargement
-        historyManager.save(new StoryMemento(story.deepCopy()));
+        historyManager.save(new StoryMemento(story.deepCopy(), currentNode.getId()));
     }
 
     public void save(String newPath) throws IOException {
@@ -117,10 +117,23 @@ public class GameBookEditor {
 
     public void changeNodeIds(int from, int to, int diff) {
         executeCommand(new ModifyNodeIdsCommand(story, from, to, diff));
+        // currentNode = story.getNode(currentNode.getId());
+
+        int id = from + diff;
+        if (!story.hasNode(id)) {
+            currentNode = new Node(id, "New node");
+            story.addNode(currentNode);
+        } else {
+            currentNode = story.getNode(id);
+        }
+        Command cmd = new GoToNodeCommand(this, currentNode);
+        historyManager.save(new StoryMemento(story.deepCopy(), currentNode.getId()));
+        cmd.execute();
+        
     }
 
     private void executeCommand(Command cmd) {
-        historyManager.save(new StoryMemento(story.deepCopy()));
+        historyManager.save(new StoryMemento(story.deepCopy(), currentNode.getId()));
         cmd.execute();
         history.push(cmd);
         
@@ -136,8 +149,9 @@ public class GameBookEditor {
         if (!history.isEmpty()) {
             Command cmd = history.pop();
             redoStack.push(cmd);
-            story = historyManager.undo(); // restores full Story snapshot
-            currentNode = story.getNode(currentNode.getId());
+            StoryMemento memento = historyManager.undo();
+            story = memento.getSavedStory();
+            currentNode = story.getNode(memento.getCurrentNodeId());
         } else {
             System.err.println("No command to undo.");
         }

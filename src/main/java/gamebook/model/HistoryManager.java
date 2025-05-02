@@ -53,13 +53,13 @@ public class HistoryManager {
         redoStack.clear(); // nouvelle action -> plus de redo possible
     }
 
-    public Story undo() {
+    public StoryMemento undo() {
         if (undoStack.size() <= 1) {
-            return undoStack.peek().getSavedStory(); // ne jamais retirer le tout dernier état
+            return undoStack.peek(); // ne jamais retirer le tout dernier état
         }
         StoryMemento current = undoStack.pop();
         redoStack.push(current);
-        return undoStack.peek().getSavedStory();
+        return undoStack.peek();
     }
 
     public Story redo() {
