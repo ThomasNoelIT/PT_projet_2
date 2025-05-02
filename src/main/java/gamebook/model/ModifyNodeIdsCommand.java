@@ -1,6 +1,7 @@
 package gamebook.model;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.Map;
 
 public class ModifyNodeIdsCommand implements Command {
     private final Story story;
@@ -65,10 +66,10 @@ public class ModifyNodeIdsCommand implements Command {
         return id >= from && id <= to;
     }
 
-    @Override
-    public void redo() {
-        execute();
-    }
+    // @Override
+    // public void redo() {
+    //     execute();
+    // }
 
     @Override
     public String getDescription() {

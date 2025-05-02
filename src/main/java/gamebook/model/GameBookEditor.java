@@ -2,6 +2,7 @@ package gamebook.model;
 import java.io.IOException;
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.Iterator;
 
 import gamebook.exception.ExceptionHandler;
 import gamebook.exception.InvalidDataFormatException;
@@ -88,7 +89,7 @@ public class GameBookEditor {
     }
 
     public Node getCurrentNode() {
-        return currentNode;
+        return this.currentNode;
     }
 
     public Story getStory() {
@@ -129,17 +130,72 @@ public class GameBookEditor {
             redoStack.push(cmd);
             story = historyManager.undo(); // restores full Story snapshot
             currentNode = story.getNode(currentNode.getId());
+        } else {
+            System.err.println("No command to undo.");
         }
     }
 
+    // public void redo() {
+    //     // print redo stack 
+    //     // System.out.println("Redo stack:");
+    //     // for (Command cmd : redoStack) {
+    //     //     System.out.println(cmd.getDescription());
+    //     // }
+    //     if (!redoStack.isEmpty()) {
+    //         Command cmd = redoStack.pop();
+    //         history.push(cmd);
+
+    //         System.err.println("Redoing: " + cmd.getDescription());
+    //         story = historyManager.redo();  // nouvelle méthode à ajouter
+    //         // cmd.execute();
+    //         // history.push(cmd);
+    //         currentNode = story.getNode(currentNode.getId());
+    //     } else {
+    //         System.err.println("No command to redo.");
+    //     }
+    // }
+    // public void redo() {
+    //     if (!redoStack.isEmpty()) {
+    //         Command cmd = redoStack.pop();
+    //         cmd.execute(); // Très important : appliquer la commande
+    //         history.push(cmd);
+    //         story = historyManager.redo();
+    //         story.printStory();
+    //         // historyManager.save(new StoryMemento(story.deepCopy())); // Sauver l’état après exécution
+    //         currentNode = story.getNode(currentNode.getId());
+
+    //         System.err.println("Redoing: " + cmd.getDescription());
+    //         // Afficher la description de la node actuelle
+    //         // System.out.println("Current node: " + currentNode.getId() + " - " + currentNode.getText() + " - " + currentNode.getChoices().size() + " actions");
+    //         // action de la node actuelle
+    //         for (Action action : currentNode.getChoices()) {
+    //             System.out.println("Action: " + action.getText() + " -> Node " + action.getTargetId());
+    //         }
+
+    //     } else {
+    //         System.err.println("No command to redo.");
+    //     }
+    // }
+    
     public void redo() {
         if (!redoStack.isEmpty()) {
             Command cmd = redoStack.pop();
+            cmd.execute(); 
+            history.push(cmd); 
             historyManager.save(new StoryMemento(story.deepCopy()));
-            cmd.execute();
-            history.push(cmd);
+            currentNode = story.getNode(currentNode.getId());
+    
+            System.out.println("Redoing: " + cmd.getDescription());
+   
+            for (Action action : currentNode.getChoices()) {
+                System.out.println("Action: " + action.getText() + " -> Node " + action.getTargetId());
+            }
+    
+        } else {
+            System.err.println("No command to redo.");
         }
     }
+    
 
     public void revert(int index) {
         while (index-- > 0 && !history.isEmpty()) {
@@ -150,12 +206,14 @@ public class GameBookEditor {
     public void showHistory() {
         System.out.println("History:");
         System.out.println("0) Current");
-        int i = 1;
-        for (Command cmd : history) {
-            System.out.println(i + ") " + cmd.getDescription());
-            i++;
+        int index = 1;
+        Iterator<Command> iterator = history.descendingIterator();
+        while (iterator.hasNext()) {
+            Command cmd = iterator.next();
+            System.out.println(index + ") " + cmd.getDescription());
+            index++;
         }
     }
-
+    
     
 }

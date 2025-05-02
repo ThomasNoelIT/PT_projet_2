@@ -14,10 +14,10 @@ public class CreateNodeCommand implements Command {
         story.addNode(node);
     }
 
-    @Override
-    public void redo() {
-        execute();
-    }
+    // @Override
+    // public void redo() {
+    //     execute();
+    // }
 
     @Override
     public String getDescription() {

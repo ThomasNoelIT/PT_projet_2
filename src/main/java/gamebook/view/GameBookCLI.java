@@ -14,6 +14,8 @@ public class GameBookCLI {
     private final GameBookController controller;
     private boolean inHistoryView = false;
     private boolean isFileLoaded = false;
+    private String currentFilePath = "";
+
 
     public GameBookCLI(GameBookController controller) {
         this.controller = controller;
@@ -45,12 +47,14 @@ public class GameBookCLI {
 
     private void printHelp() {
         System.out.println("\n=== Available Commands ===");
+    
         System.out.println(" File Operations:");
         System.out.println("  open <filename>      (o)   - Open a gamebook file");
         System.out.println("  save [<filename>]    (s)   - Save the gamebook to a file");
     
         System.out.println("\n Navigation & Edition:");
         System.out.println("  node [<id>]          (n)   - Go to a node (default = 1)");
+        System.out.println("  show                       - Show current node");
         System.out.println("  set text <text>            - Set text for current node (use '\\' for line breaks)");
         System.out.println("  set action <i> <t> <l>     - Set action i to target t with label l");
         System.out.println("  set ids <from> <to> <diff> - Change node IDs");
@@ -64,7 +68,7 @@ public class GameBookCLI {
         System.out.println("  help                 (h)   - Show this help message");
         System.out.println("  exit                 (x)   - Quit the program\n");
     }
-        
+    
 
     private void processHistoryView(String command, String args) {
         command = mapShortCommand(command);
@@ -77,6 +81,7 @@ public class GameBookCLI {
                     inHistoryView = false;
                     System.out.println("Reverted to state " + index);
                     System.out.println("Returning to main CLI.");
+                    showCurrentNode();
                 } catch (NumberFormatException e) {
                     System.out.println("Invalid index. Usage: revert <index>");
                 }
@@ -84,6 +89,7 @@ public class GameBookCLI {
             case "back" -> {
                 inHistoryView = false;
                 System.out.println("Returning to main CLI.");
+                showCurrentNode();
             }
             case "help" -> printHistoryHelp();
             case "exit" -> exitProgram();
@@ -114,6 +120,7 @@ public class GameBookCLI {
             case "undo" -> handleUndo();
             case "redo" -> handleRedo();
             case "exit" -> exitProgram();
+            case "show" -> showCurrentNode();
             case "help" -> printHelp();
             default -> System.out.println("Unknown command. Type 'help' for more information.");
         }
@@ -136,11 +143,11 @@ public class GameBookCLI {
     }
     
     
-    private void handleOpen(String args) throws InvalidDataFormatException{
+    private void handleOpen(String args) throws InvalidDataFormatException {
         String filePath = args;
         while (!new java.io.File(filePath).exists()) {
             System.out.println("The file '" + filePath + "' does not exist. Please try again.");
-            filePath = ask("Enter the name of the file to open:");
+            filePath = ask("Enter the name of the file to open (or blank for cancel):");
             if (filePath.isBlank()) {
                 System.out.println("Command cancelled.");
                 return;
@@ -148,10 +155,12 @@ public class GameBookCLI {
         }
     
         controller.loadFile(filePath);
+        currentFilePath = filePath;
         System.out.println("File loaded.");
         showCurrentNode();
         isFileLoaded = true;
     }
+    
     
     
 
@@ -164,6 +173,7 @@ public class GameBookCLI {
     
             try {
                 controller.loadFile(args);
+                currentFilePath = args;
                 System.out.println("File loaded automatically before saving.");
                 showCurrentNode();
                 isFileLoaded = true;
@@ -174,9 +184,21 @@ public class GameBookCLI {
             }
         }
     
-        controller.save(args);
-        System.out.println("File saved.");
+        String pathToSave = args;
+        if (args == null || args.isBlank()) {
+            if (currentFilePath == null) {
+                System.out.println("No previous file path known. Please provide a filename.");
+                return;
+            }
+            pathToSave = currentFilePath;
+        } else {
+            currentFilePath = args;
+        }
+    
+        controller.save(pathToSave);
+        System.out.println("File saved to " + pathToSave + ".");
     }
+    
     
 
 
@@ -202,7 +224,7 @@ public class GameBookCLI {
 
     private void handleSet(String args) {
         if (!isFileLoaded) {
-            System.out.println("No file loaded. Please open a file before using 'set'.");
+            System.out.println("No file loaded. Please open a file before using 'set'. \n");
             return;
         }        
         if (args.startsWith("text ")) {
@@ -242,7 +264,7 @@ public class GameBookCLI {
                 return;
             }
         } else {
-            System.out.println("Unknown set command.");
+            System.out.println("Unknown set command. Type 'help' for more information.\n");
         }
         showCurrentNode();
     }

@@ -14,10 +14,10 @@ public class GoToNodeCommand implements Command {
         editor.goToNodeCmd(newNode.getId());
     }
 
-    @Override
-    public void redo() {
-        execute();
-    }
+    // @Override
+    // public void redo() {
+    //     execute();
+    // }
 
     @Override
     public String getDescription() {

@@ -5,7 +5,7 @@ public interface Command {
     void execute();
 
     // Méthode pour refaire la commande
-    void redo();
+    // void redo();
 
     String getDescription();
 }

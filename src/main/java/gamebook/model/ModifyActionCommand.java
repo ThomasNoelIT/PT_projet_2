@@ -22,14 +22,14 @@ public class ModifyActionCommand implements Command {
         }
     }
 
-    @Override
-    public void redo() {
-        execute();  // Re-execute the same operation
-    }
+    // @Override
+    // public void redo() {
+    //     execute();  // Re-execute the same operation
+    // }
 
     @Override
     public String getDescription() {
-        return (oldAction == null ? "Add" : "Update") + " action to node " + node.getId() + ": " + action.getText();
+        return (oldAction == null ? "Add" : "Update") + " action to node " + node.getId() + ": " + action.getText() + " (-> Node " + action.getTargetId() + ")";
     }
 }
 

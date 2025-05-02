@@ -21,6 +21,7 @@ You walk through the empty campus. A cold wind blows.
 You notice someone following you.
 [[Turn around and confront them->6]]
 [[Ignore it and walk faster->7]]
+[[test->9]]
 
 :: 4
 You find a hidden door behind the shelf. It’s slightly ajar.

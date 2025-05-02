@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
+import gamebook.exception.ExceptionHandler;
 import gamebook.exception.InvalidDataFormatException;
 import gamebook.model.Action;
 import gamebook.model.Node;
@@ -62,13 +63,8 @@ public class FileWriter {
                 }
             }
 
-        } catch (IOException e) {
-            // Handle IOException during file writing
-            System.err.println("Error writing the story: " + e.getMessage());
-            // Optionally, rethrow the exception for more detailed tracking
-        } catch (InvalidDataFormatException e) {
-            // Handle data format exceptions
-            System.err.println("Data format error: " + e.getMessage());
+        } catch (IOException | InvalidDataFormatException e) {
+            ExceptionHandler.handleException(e);
         }
     }
 

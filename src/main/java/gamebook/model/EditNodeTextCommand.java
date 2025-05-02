@@ -17,10 +17,10 @@ public class EditNodeTextCommand implements Command {
     }
 
 
-    @Override
-    public void redo() {
-        node.setText(newText);
-    }
+    // @Override
+    // public void redo() {
+    //     node.setText(newText);
+    // }
 
     @Override
     public String getDescription() {

@@ -96,4 +96,16 @@ public class Story {
 
         return sb.toString();
     }
+
+    public void printStory() {
+        System.out.println("Title: " + title);
+        System.out.println("Start ID: " + startId);
+        for (Node node : nodes.values()) {
+            System.out.println("Node ID: " + node.getId());
+            System.out.println("Text: " + node.getText());
+            for (Action action : node.getChoices()) {
+                System.out.println("Action: " + action.getText() + " -> Node " + action.getTargetId());
+            }
+        }
+    }
 }
