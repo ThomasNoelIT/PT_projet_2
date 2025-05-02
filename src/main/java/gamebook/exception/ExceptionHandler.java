@@ -1,18 +1,31 @@
 package gamebook.exception;
 
+/**
+ * ExceptionHandler is a utility class that provides a method to handle
+ * various types of exceptions and outputs appropriate error messages
+ * based on the exception type.
+ *
+ * Supported exceptions include:
+ * - InvalidCommandException
+ * - NodeNotFoundException
+ * - InvalidDataFormatException
+ * - ValidationException
+ * - BaseException
+ * - RuntimeException
+ * - NumberFormatException
+ * - NullPointerException
+ *
+ * For custom exceptions extending from BaseException, this class provides
+ * specific messages to improve debugging and error handling for the application.
+ * If an exception type is not explicitly handled, it defaults to a generic error message.
+ */
 public class ExceptionHandler {
 
     public static void handleException(Exception e) {
-        if (e instanceof InvalidCommandException) {
-            System.err.println("Invalid command: " + e.getMessage());
-        } else if (e instanceof NodeNotFoundException) {
+        if (e instanceof NodeNotFoundException) {
             System.err.println("Node not found: " + e.getMessage());
-        } else if (e instanceof ActionNotFoundException) {
-            System.err.println("Action not found: " + e.getMessage());
         } else if (e instanceof InvalidDataFormatException) {
             System.err.println("Invalid data format: " + e.getMessage());
-        } else if (e instanceof ValidationException) {
-            System.err.println("Validation error: " + e.getMessage());
         } else if (e instanceof BaseException) {
             System.err.println("Handled custom exception: " + e.getMessage());
         } else if (e instanceof RuntimeException) {

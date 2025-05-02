@@ -9,6 +9,11 @@ import gamebook.dto.NodeDTO;
 import gamebook.exception.ExceptionHandler;
 import gamebook.exception.InvalidDataFormatException;
 
+/**
+ * A Command Line Interface (CLI) for managing and editing a gamebook using commands.
+ * This class acts as the user interface for interacting with a gamebook controller, allowing users to
+ * load files, navigate nodes, edit text or actions, view history, and manage the state of the gamebook.
+ */
 public class GameBookCLI {
     private final Scanner scanner = new Scanner(System.in);
     private final GameBookController controller;

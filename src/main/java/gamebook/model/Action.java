@@ -1,5 +1,10 @@
 package gamebook.model;
 
+/**
+ * Represents an action that links to a target node with its associated text description.
+ * This is commonly used to define choices in a narrative-driven system where actions
+ * connect different nodes of a story.
+ */
 public class Action {
     private String text;
     private int targetId;
@@ -21,10 +26,6 @@ public class Action {
 
     public int getTargetId() {
         return targetId;
-    }
-
-    public void setText(String text){
-        this.text = text;
     }
 
     public void setTargetId(int targetId){

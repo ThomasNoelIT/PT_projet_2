@@ -17,6 +17,14 @@ import gamebook.model.Action;
 import gamebook.model.Node;
 import gamebook.model.Story;
 
+/**
+ * The FileParser class provides functionality to parse a structured text file
+ * and convert it into a {@link Story} object that represents a story with nodes
+ * and actions.
+ *
+ * This parser is designed to interpret custom text files with predefined sections
+ * and formatting rules that include story metadata, nodes, and actions.
+ */
 public class FileParser {
 
     public static Story parseFile(String filePath) throws IOException, InvalidDataFormatException {

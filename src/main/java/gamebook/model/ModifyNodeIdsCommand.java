@@ -5,6 +5,18 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * A command that modifies the IDs of nodes in a range within a story.
+ * This command shifts the node IDs by a defined difference and ensures
+ * that cascading adjustments are made in case of conflicts.
+ *
+ * The command is executed in the following steps:
+ * 1. Constructs a mapping of old IDs to new IDs recursively to handle cascading conflicts.
+ * 2. Resolves potential conflicts and ensures no duplicate new IDs.
+ * 3. Copies the nodes with updated IDs and adjusts all references within the story.
+ * 4. Removes the original nodes and inserts newly updated nodes.
+ * 5. Updates the start ID of the story if it falls within the modified ID range.
+ */
 public class ModifyNodeIdsCommand implements Command {
     private final Story story;
     private final int from;
@@ -114,18 +126,6 @@ public class ModifyNodeIdsCommand implements Command {
         // Ensuite on peut mapper ce node
         mapping.put(id, newId);
     }
-    
-
-    
-
-    // private boolean isInRange(int id) {
-    //     return id >= from && id <= to;
-    // }
-
-    // @Override
-    // public void redo() {
-    //     execute();
-    // }
 
     @Override
     public String getDescription() {

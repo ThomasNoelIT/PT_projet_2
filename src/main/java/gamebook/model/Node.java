@@ -3,6 +3,11 @@ package gamebook.model;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Represents a node within a narrative-driven system or graph structure.
+ * A node contains an identifier, a textual description, and a list of associated actions
+ * that define possible choices leading to other nodes.
+ */
 public class Node {
     private int id;
     private String text;
@@ -58,25 +63,6 @@ public class Node {
         }else{
             choices.add(newAction);
         }
-    }
-
-
-    public void removeAction(int index){
-        if (index >= 0 && index < choices.size()){
-            choices.remove(index);
-        }
-    }
-
-    public String toFileFormat(){
-        StringBuilder builder = new StringBuilder();
-        builder.append(":: ").append(id).append("\n");
-        builder.append(text).append("\n");
-        for (Action action : choices) {
-            builder.append("[[").append(action.getText())
-                   .append("->").append(action.getTargetId())
-                   .append("]]\n");
-        }
-        return builder.toString();
     }
 
     public Node deepCopy() {

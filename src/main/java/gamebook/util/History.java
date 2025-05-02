@@ -6,6 +6,18 @@ import java.util.List;
 import gamebook.model.Action;
 import gamebook.model.Node;
 
+/**
+ * The History class is designed to maintain a record of visited nodes and the associated actions
+ * taken in a navigational or decision-making context. This utility serves as a way to track and
+ * manage the historical progression of a sequence of choices and states.
+ *
+ * Functionality:
+ * - Records a step by associating a node and an action.
+ * - Tracks nodes visited without associating actions.
+ * - Provides access to the list of visited nodes and actions.
+ * - Allows clearing of the entire history.
+ * - Verifies if the history is empty.
+ */
 public class History {
 
     private final List<Node> visitedNodes;

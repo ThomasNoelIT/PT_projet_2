@@ -1,11 +1,12 @@
 package gamebook.model;
 
+/**
+ * Represents a command that can be executed within an application.
+ * Provides a structure for encapsulating operations and their corresponding metadata.
+ */
 public interface Command {
-    // Méthode pour exécuter la commande
-    void execute();
 
-    // Méthode pour refaire la commande
-    // void redo();
+    void execute();
 
     String getDescription();
 

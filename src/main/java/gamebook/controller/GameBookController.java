@@ -8,6 +8,12 @@ import gamebook.mapper.NodeMapper;
 import gamebook.model.GameBookEditor;
 
 
+/**
+ * The GameBookController class provides an interface for managing a gamebook application's state
+ * and operations. It acts as a high-level controller interacting with an internal game book editor.
+ * The controller allows loading files, navigating between nodes, editing node content, managing actions,
+ * and handling undo/redo/revert functionality.
+ */
 public class GameBookController {
     private final GameBookEditor editor;
 
@@ -54,6 +60,7 @@ public class GameBookController {
     public void revert(int index) {
         GameBookEditor.getInstance().revert(index);
     }
+
     public void changeNodeIds(int from, int to, int diff) {
         editor.changeNodeIds(from, to, diff);
     }
@@ -65,8 +72,6 @@ public class GameBookController {
     public int getStartNodeId() {
         return editor.getStory().getStartId();
     }
-    
-    
 }
 
 

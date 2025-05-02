@@ -1,5 +1,10 @@
 package gamebook.model;
 
+/**
+ * Command implementation for editing the text of a {@link Node}.
+ * This class encapsulates the logic to update the text of a specific node
+ * and provides relevant metadata and replay information for the operation.
+ */
 public class EditNodeTextCommand implements Command {
     private final Node node;
     private final String oldText;
@@ -15,12 +20,6 @@ public class EditNodeTextCommand implements Command {
     public void execute() {
         node.setText(newText);
     }
-
-
-    // @Override
-    // public void redo() {
-    //     node.setText(newText);
-    // }
 
     @Override
     public String getDescription() {

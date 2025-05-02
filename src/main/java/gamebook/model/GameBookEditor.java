@@ -11,6 +11,13 @@ import gamebook.util.FileParser;
 import gamebook.util.FileWriter;
 
 
+/**
+ * The GameBookEditor class is a singleton that provides functionalities for creating,
+ * editing, and managing an interactive game book story. It maintains the state of the
+ * story and allows undo, redo, and revert operations for command management. The editor
+ * provides tools to navigate between nodes, edit node content, modify actions, and
+ * handle node ID changes.
+ */
 public class GameBookEditor {
     private static GameBookEditor instance;
 
@@ -79,15 +86,6 @@ public class GameBookEditor {
             return;
         }
         this.currentNode = story.getNode(id);
-    }
-    
-
-    public void goToStartNode() {
-        if(story.getNodes().isEmpty()){
-            story.addNode(new Node(0, "New start node"));
-            story.setStartId(0);
-        }
-        goToNode(story.getStartId());
     }
 
     public Node getCurrentNode() {
@@ -181,8 +179,7 @@ public class GameBookEditor {
                             textBuilder.append(tokens[i]);
                             if (i < tokens.length - 1) textBuilder.append(" ");
                         }
-                        Node targetNode = story.getNode(editId);
-                        currentNode = targetNode;
+                        currentNode = story.getNode(editId);
                         setCurrentNodeText(textBuilder.toString());
                     }
 

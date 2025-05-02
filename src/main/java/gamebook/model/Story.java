@@ -3,9 +3,20 @@ package gamebook.model;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * The Story class represents a narrative-driven system composed of interconnected nodes.
+ * It is designed to manage the structure and data of a story, including nodes, start identifiers,
+ * and the ability to serialize the story into various formats.
+ *
+ * Each Story instance consists of:
+ * - A title, which gives a name to the story.
+ * - A file path, representing where the story could be saved or loaded from.
+ * - A start ID, marking the starting node of the story.
+ * - A collection of nodes, representing the narrative elements of the story.
+ */
 public class Story {
 
-    private String title;
+    private final String title;
     private String filePath;
     private int startId;
 
@@ -20,14 +31,6 @@ public class Story {
     // GETTERS & SETTERS
     public String getTitle() {
         return title;
-    }
-
-    public void setTitle(String title) {
-        this.title = title;
-    }
-
-    public String getFilePath() {
-        return filePath;
     }
 
     public void setFilePath(String path) {
@@ -67,7 +70,6 @@ public class Story {
         return nodes.containsKey(id);
     }
 
-    // ✅ CLONE PROFOND : utilisé pour le pattern Memento
     public Story deepCopy() {
         Story copy = new Story(this.title, this.startId);
         copy.setFilePath(this.filePath);
@@ -77,35 +79,4 @@ public class Story {
         return copy;
     }
 
-    // Convertit l'histoire au format mini.twee (à adapter selon format final)
-    public String toFileFormat() {
-        StringBuilder sb = new StringBuilder();
-        sb.append(":: StoryTitle\n").append(title).append("\n");
-        sb.append(":: StoryData\n").append("{ \"start\": ").append(startId).append(" }\n");
-
-        for (Node node : nodes.values()) {
-            sb.append(":: ").append(node.getId()).append("\n");
-            for (String line : node.getText().split("\n")) {
-                sb.append(line).append("\n");
-            }
-            for (Action action : node.getChoices()) {
-                sb.append("[[").append(action.getText()).append("->").append(action.getTargetId()).append("]]\n");
-            }
-            sb.append("\n");
-        }
-
-        return sb.toString();
-    }
-
-    public void printStory() {
-        System.out.println("Title: " + title);
-        System.out.println("Start ID: " + startId);
-        for (Node node : nodes.values()) {
-            System.out.println("Node ID: " + node.getId());
-            System.out.println("Text: " + node.getText());
-            for (Action action : node.getChoices()) {
-                System.out.println("Action: " + action.getText() + " -> Node " + action.getTargetId());
-            }
-        }
-    }
 }

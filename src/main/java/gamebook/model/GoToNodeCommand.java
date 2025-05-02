@@ -1,5 +1,10 @@
 package gamebook.model;
 
+/**
+ * Represents a command that navigates to a specific node in a game book editor application.
+ * This command interacts with the GameBookEditor to change the current node to the specified new node.
+ * It encapsulates the operation of navigating to a node and provides metadata for replay and description.
+ */
 public class GoToNodeCommand implements Command {
     private final GameBookEditor editor;
     private final Node newNode;
@@ -13,11 +18,6 @@ public class GoToNodeCommand implements Command {
     public void execute() {
         editor.goToNodeCmd(newNode.getId());
     }
-
-    // @Override
-    // public void redo() {
-    //     execute();
-    // }
 
     @Override
     public String getDescription() {

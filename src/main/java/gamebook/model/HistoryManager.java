@@ -1,78 +1,30 @@
-// package gamebook.model;
-// import java.util.ArrayDeque;
-// import java.util.Deque;
-
-// public class HistoryManager {
-
-//     private final Deque<StoryMemento> mementos = new ArrayDeque<>();
-
-//     public void save(StoryMemento memento) {
-//         mementos.push(memento);
-//     }
-
-//     public StoryMemento getLastSnapshot() {
-//         return mementos.pop();
-//     }
-
-//     public boolean hasSnapshot() {
-//         return !mementos.isEmpty();
-//     }
-
-//     public Story undo() {
-//         if (hasSnapshot()) {
-//             return mementos.pop().getSavedStory();
-//         }
-//         return null;
-//     }
-
-//     public Story redo() {
-//         if (hasSnapshot()) {
-//             return mementos.peek().getSavedStory();
-//         }
-//         return null;
-//     }
-
-//     public void clear() {
-//         mementos.clear();
-//     }
-// }
-
-
 package gamebook.model;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
 
+/**
+ * Manages the history of operations in the form of undo functionality
+ * for the Story object. This class acts as a caretaker in the Memento
+ * design pattern, storing the current state of the story in a stack
+ * to allow state restoration.
+ *
+ * The HistoryManager keeps track of story states and allows undoing
+ * the most recent changes. Each state is stored as a {@code StoryMemento}.
+ */
 public class HistoryManager {
 
     private final Deque<StoryMemento> undoStack = new ArrayDeque<>();
-    private final Deque<StoryMemento> redoStack = new ArrayDeque<>();
 
     public void save(StoryMemento memento) {
         undoStack.push(memento);
-        redoStack.clear(); // nouvelle action -> plus de redo possible
     }
 
     public StoryMemento undo() {
-        if (undoStack.size() <= 1) {
-            return undoStack.peek(); // ne jamais retirer le tout dernier état
-        }
-        StoryMemento current = undoStack.pop();
-        redoStack.push(current);
         return undoStack.peek();
-    }
-
-    public Story redo() {
-        if (redoStack.isEmpty()) {
-            return null;
-        }
-        StoryMemento redoState = redoStack.pop();
-        undoStack.push(redoState);
-        return redoState.getSavedStory();
     }
 
     public void clear() {
         undoStack.clear();
-        redoStack.clear();
     }
 }

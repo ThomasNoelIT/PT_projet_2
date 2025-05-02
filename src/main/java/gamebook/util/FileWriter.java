@@ -11,6 +11,9 @@ import gamebook.model.Action;
 import gamebook.model.Node;
 import gamebook.model.Story;
 
+/**
+ * A utility class responsible for handling file operations related to saving game stories and session histories.
+ */
 public class FileWriter {
 
     // Save the entire story in Twee format
