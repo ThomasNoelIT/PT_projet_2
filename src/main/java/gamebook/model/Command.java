@@ -8,5 +8,7 @@ public interface Command {
     // void redo();
 
     String getDescription();
+
+    String getReplayData();
 }
 

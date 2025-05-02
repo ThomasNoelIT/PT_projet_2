@@ -23,5 +23,10 @@ public class GoToNodeCommand implements Command {
     public String getDescription() {
         return "Go to node " + newNode.getId();
     }
+
+    @Override
+    public String getReplayData() {
+        return "goToNode " + newNode.getId();
+    }
 }
 

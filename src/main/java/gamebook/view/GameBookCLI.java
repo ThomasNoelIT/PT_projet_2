@@ -209,7 +209,8 @@ public class GameBookCLI {
             return;
         }        
         if (args == null || args.isBlank()) {
-            controller.getStartNodeId();
+            int startId = controller.getStartNodeId();
+            controller.goToNode(startId);
         } else {
             try {
                 int id = Integer.parseInt(args);

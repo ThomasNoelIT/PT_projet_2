@@ -26,5 +26,10 @@ public class EditNodeTextCommand implements Command {
     public String getDescription() {
         return "Edit text of node " + node.getId() + ": " + oldText + " -> " + newText;
     }
+
+    @Override
+    public String getReplayData() {
+        return "editNodeText " + node.getId() + " " + newText;
+    }
 }
 

@@ -17,6 +17,8 @@ public class GameBookEditor {
     private Story story;
     private Node currentNode;
 
+    private boolean isRedoing = false;
+
     private final Deque<Command> history;
     private final Deque<Command> redoStack;
     
@@ -121,8 +123,14 @@ public class GameBookEditor {
         historyManager.save(new StoryMemento(story.deepCopy()));
         cmd.execute();
         history.push(cmd);
-        redoStack.clear(); // Reset redo after new command
+        
+        // Ne pas vider redoStack si la commande n'est pas un redo
+        if (!isRedoing) {
+            redoStack.clear(); // Reset redo after new command
+        }
+        isRedoing = false; // Reset the flag after executing a command
     }
+    
 
     public void undo() {
         if (!history.isEmpty()) {
@@ -135,67 +143,73 @@ public class GameBookEditor {
         }
     }
 
-    // public void redo() {
-    //     // print redo stack 
-    //     // System.out.println("Redo stack:");
-    //     // for (Command cmd : redoStack) {
-    //     //     System.out.println(cmd.getDescription());
-    //     // }
-    //     if (!redoStack.isEmpty()) {
-    //         Command cmd = redoStack.pop();
-    //         history.push(cmd);
 
-    //         System.err.println("Redoing: " + cmd.getDescription());
-    //         story = historyManager.redo();  // nouvelle méthode à ajouter
-    //         // cmd.execute();
-    //         // history.push(cmd);
-    //         currentNode = story.getNode(currentNode.getId());
-    //     } else {
-    //         System.err.println("No command to redo.");
-    //     }
-    // }
-    // public void redo() {
-    //     if (!redoStack.isEmpty()) {
-    //         Command cmd = redoStack.pop();
-    //         cmd.execute(); // Très important : appliquer la commande
-    //         history.push(cmd);
-    //         story = historyManager.redo();
-    //         story.printStory();
-    //         // historyManager.save(new StoryMemento(story.deepCopy())); // Sauver l’état après exécution
-    //         currentNode = story.getNode(currentNode.getId());
 
-    //         System.err.println("Redoing: " + cmd.getDescription());
-    //         // Afficher la description de la node actuelle
-    //         // System.out.println("Current node: " + currentNode.getId() + " - " + currentNode.getText() + " - " + currentNode.getChoices().size() + " actions");
-    //         // action de la node actuelle
-    //         for (Action action : currentNode.getChoices()) {
-    //             System.out.println("Action: " + action.getText() + " -> Node " + action.getTargetId());
-    //         }
-
-    //     } else {
-    //         System.err.println("No command to redo.");
-    //     }
-    // }
-    
     public void redo() {
         if (!redoStack.isEmpty()) {
             Command cmd = redoStack.pop();
-            cmd.execute(); 
-            history.push(cmd); 
-            historyManager.save(new StoryMemento(story.deepCopy()));
-            currentNode = story.getNode(currentNode.getId());
-    
-            System.out.println("Redoing: " + cmd.getDescription());
-   
-            for (Action action : currentNode.getChoices()) {
-                System.out.println("Action: " + action.getText() + " -> Node " + action.getTargetId());
+            String[] tokens = cmd.getReplayData().split(" ");
+            String command = tokens[0];
+
+            isRedoing = true;
+
+            try {
+                switch (command) {
+                    case "goToNode" -> {
+                        int nodeId = Integer.parseInt(tokens[1]);
+                        goToNode(nodeId);
+                    }
+
+                    case "editNodeText" -> {
+                        int editId = Integer.parseInt(tokens[1]);
+                        StringBuilder textBuilder = new StringBuilder();
+                        for (int i = 2; i < tokens.length; i++) {
+                            textBuilder.append(tokens[i]);
+                            if (i < tokens.length - 1) textBuilder.append(" ");
+                        }
+                        Node targetNode = story.getNode(editId);
+                        currentNode = targetNode;
+                        setCurrentNodeText(textBuilder.toString());
+                    }
+
+                    case "modifyAction" -> {
+                        int actionIndex = Integer.parseInt(tokens[1]);
+                        int targetId = Integer.parseInt(tokens[2]);
+                        StringBuilder labelBuilder = new StringBuilder();
+                        for (int i = 3; i < tokens.length; i++) {
+                            labelBuilder.append(tokens[i]);
+                            if (i < tokens.length - 1) labelBuilder.append(" ");
+                        }
+                        setAction(actionIndex, targetId, labelBuilder.toString());
+                    }
+
+                    case "modifyNodeIds" -> {
+                        int from = Integer.parseInt(tokens[1]);
+                        int to = Integer.parseInt(tokens[2]);
+                        int diff = Integer.parseInt(tokens[3]);
+                        changeNodeIds(from, to, diff);
+                    }
+
+                    case "createNode" -> {
+                        int createId = Integer.parseInt(tokens[1]);
+                        Node createdNode = new Node(createId, "");
+                        story.addNode(createdNode);
+                        currentNode = createdNode;
+                    }
+
+                    default -> System.err.println("Unknown redo command: " + command);
+                }
+
+            } catch (NumberFormatException e) {
+                ExceptionHandler.handleException(e);
             }
-    
+
+            isRedoing = false;
         } else {
             System.err.println("No command to redo.");
         }
     }
-    
+
 
     public void revert(int index) {
         while (index-- > 0 && !history.isEmpty()) {

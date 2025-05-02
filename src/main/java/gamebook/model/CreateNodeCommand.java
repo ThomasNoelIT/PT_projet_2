@@ -23,5 +23,10 @@ public class CreateNodeCommand implements Command {
     public String getDescription() {
         return "Create node " + node.getId();
     }
+
+    @Override
+    public String getReplayData() {
+        return "createNode " + node.getId() + " " + node.getText();
+    }
 }
 
